@@ -14,6 +14,7 @@ const appState = {
   confirmed: false,    // true after POST /api/ingredients/confirm succeeds
   isLoading: false,    // guards against duplicate API submissions
   recipes: null,       // last recipe payload from POST /api/recipes/generate
+  excludedRecipes: [], // previously generated recipe names (regenerate feature)
 };
 
 /* ---------- Camera state (kept out of appState: it's device state) ---------- */
@@ -132,6 +133,7 @@ function wireEvents() {
 
   /* Step 5 — results */
   document.getElementById("cookAnotherBtn").addEventListener("click", startOver);
+  document.getElementById("regenerateBtn").addEventListener("click", onRegenerateRecipe);
   document.getElementById("backToIngredientsBtn").addEventListener("click", () => {
     appState.confirmed = false;
     ui.renderChips(appState.ingredients, appState.mode);
@@ -346,6 +348,7 @@ function enterManualMode() {
   appState.uploadId = null;
   appState.confirmed = false;
   appState.ingredients = [];
+  appState.excludedRecipes = []; // new ingredient set — reset exclusions
   ui.renderChips([], "manual");
   ui.showStep(3);
   document.getElementById("ingredientInput").focus();
@@ -416,6 +419,7 @@ async function onConfirmSubmit() {
   appState.confirmed = true;
   // Replace the working list with the backend-normalized (sorted, deduped) list.
   appState.ingredients = result.data.confirmed_ingredients;
+  appState.excludedRecipes = []; // ingredient set just changed — reset exclusions
   ui.renderConfirmedChips(appState.ingredients);
   ui.showStep(4);
 }
@@ -467,8 +471,45 @@ function finishGeneration(result) {
     return;
   }
 
+  // Remember this recipe so "Try Another Recipe" can exclude it.
+  const name = result.data && result.data.recipe && result.data.recipe.name;
+  if (name && !appState.excludedRecipes.includes(name)) {
+    appState.excludedRecipes.push(name);
+  }
+
   appState.recipes = result.data;
   ui.renderRecipe(result.data);
+}
+
+/* ------------------------------------------------------------------ */
+/* Feature 8 — Regenerate an alternative recipe                        */
+/* ------------------------------------------------------------------ */
+
+async function onRegenerateRecipe() {
+  if (appState.isLoading) return;
+
+  if (appState.mode === "recognition" && !appState.uploadId) {
+    ui.showToast("Your session expired. Please upload your photos again.", "error");
+    return;
+  }
+  if (appState.mode === "manual" && appState.ingredients.length === 0) {
+    ui.showToast("Add at least one ingredient first.", "error");
+    return;
+  }
+
+  setBusy(true);
+  ui.setButtonLoading(document.getElementById("regenerateBtn"), "regenSpinner", ".regen-btn-icon", true);
+  ui.showRecipeLoading();
+
+  // apiGenerateRecipe merges appState.excludedRecipes into the payload.
+  const payload = appState.mode === "recognition"
+    ? { upload_id: appState.uploadId }
+    : { ingredients: appState.ingredients };
+  const result = await apiGenerateRecipe(payload);
+
+  setBusy(false);
+  ui.setButtonLoading(document.getElementById("regenerateBtn"), "regenSpinner", ".regen-btn-icon", false);
+  finishGeneration(result);
 }
 
 /* ------------------------------------------------------------------ */
@@ -502,6 +543,7 @@ function startOver() {
   appState.mode = "recognition";
   appState.confirmed = false;
   appState.recipes = null;
+  appState.excludedRecipes = []; // new session — reset exclusions
   capturedImages.length = 0;
 
   ui.resetUploadPanel();

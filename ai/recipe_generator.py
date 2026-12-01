@@ -82,30 +82,52 @@ def _parse_response(content):
     }
 
 
-def generate_recipe(ingredients):
+def generate_recipe(ingredients, excluded_recipes=None):
     """Generate one recipe from the user's confirmed ingredient list.
 
     ingredients: iterable of str, e.g. ["eggs", "rice", "garlic"].
+    excluded_recipes: optional list of previously generated recipe names.
+    When provided (and non-empty), the model is instructed to generate a
+    completely different dish and strictly avoid those names. Omitting it
+    or passing an empty list keeps the original behavior.
     Raises ValueError on empty input, missing API key, or malformed AI output.
     """
     ingredients = [str(item).strip() for item in ingredients if str(item).strip()]
     if not ingredients:
         raise ValueError("Cannot generate a recipe without ingredients.")
 
+    excluded = []
+    if excluded_recipes:
+        excluded = [str(name).strip().lower() for name in excluded_recipes
+                    if str(name).strip()]
+
     client = _get_client()
-    response = client.chat.completions.create(
-        model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": build_user_prompt(ingredients)},
-        ],
-        temperature=0.8,
-    )
+    temperature = 0.6 if excluded else 0.8
 
-    return _parse_response(response.choices[0].message.content)
+    # When exclusions are given, check the returned name against them and
+    # re-ask (up to 2 retries) if the model ignored the instruction.
+    last_response = None
+    for attempt in range(3 if excluded else 1):
+        response = client.chat.completions.create(
+            model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user",
+                 "content": build_user_prompt(ingredients, excluded or None)},
+            ],
+            temperature=temperature,
+        )
+        last_response = response
+        result = _parse_response(response.choices[0].message.content)
+        if result["name"].strip().lower() not in excluded:
+            return result
+
+    # Model kept repeating an excluded name after retries — return the last
+    # result anyway rather than failing the request.
+    return result
 
 
-def generate_recipe_with_missing(ingredients):
+def generate_recipe_with_missing(ingredients, excluded_recipes=None):
     """Generate one recipe and also compute which required ingredients the
     user is missing.
 
@@ -113,7 +135,7 @@ def generate_recipe_with_missing(ingredients):
     (sorted list[str]). Raises ValueError under the same conditions as
     generate_recipe.
     """
-    recipe = generate_recipe(ingredients)
+    recipe = generate_recipe(ingredients, excluded_recipes)
     recipe["missing_ingredients"] = get_missing_ingredients(
         ingredients, recipe["required_ingredients"]
     )

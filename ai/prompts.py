@@ -34,12 +34,33 @@ INGREDIENT_RECOGNITION_PROMPT = (
 )
 
 
-def build_user_prompt(ingredients):
-    """Build the user message listing the confirmed ingredients."""
+def build_user_prompt(ingredients, excluded_recipes=None):
+    """Build the user message listing the confirmed ingredients.
+
+    excluded_recipes: optional list of previously generated recipe names.
+    When non-empty, the model is told to produce a completely different
+    dish and avoid every name in the list.
+    """
     joined = ", ".join(ingredients)
-    return (
+    prompt = (
         "I have these ingredients available: "
         f"{joined}.\n"
         "Create one recipe I can cook with them and reply with the JSON "
         "object only."
     )
+    if excluded_recipes:
+        names = ", ".join(f'"{name}"' for name in excluded_recipes)
+        prompt += (
+            "\n\nSTRICT REQUIREMENT — THE FOLLOWING NAMES ARE BLOCKED: "
+            + names + ".\n"
+            "These recipes were already generated and rejected. You MUST NOT "
+            "return any recipe whose name is in this list, and you MUST NOT "
+            "return a close variant of them (same dish with a tweaked name "
+            "counts as a failure). Produce a fundamentally different dish: "
+            "change the cooking method (frying -> soup/baking/steaming/salad/"
+            "stew), the cuisine style, AND the flavor profile. If your first "
+            "idea matches a blocked name or variant, discard it and pick "
+            "another. Check your answer against the blocked list before "
+            "replying."
+        )
+    return prompt
