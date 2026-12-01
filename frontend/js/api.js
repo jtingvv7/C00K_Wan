@@ -1,0 +1,145 @@
+/* ==========================================================================
+   COOK_Wan — api.js
+   All Backend communication lives here. Endpoints, payloads and response
+   field names match the existing Flask backend exactly (backend/routes/...,
+   backend/services/...). No invented endpoints or fields.
+   ========================================================================== */
+
+/**
+ * Base URL of the COOK_Wan Flask backend.
+ * Default "" = same origin: frontend/dev_server.py serves the static files
+ * AND proxies /api/* to the Flask backend on http://127.0.0.1:5000, so no
+ * CORS is involved. If you ever serve the frontend standalone (cross-origin),
+ * change this to e.g. "http://127.0.0.1:5000" (the backend must then send
+ * CORS headers, which it currently does not).
+ */
+const API_BASE_URL = "";
+
+/* Allowed image extensions — mirrors backend/config.py ALLOWED_EXTENSIONS. */
+const ALLOWED_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp"];
+
+/* Max upload request size — mirrors backend/config.py MAX_CONTENT_LENGTH (16 MB). */
+const MAX_CONTENT_LENGTH_BYTES = 16 * 1024 * 1024;
+
+/**
+ * POST /api/ingredients/upload — multipart/form-data, field name "images".
+ * (Field name verified against backend/routes/ingredients.py:
+ *  request.files.getlist("images").)
+ *
+ * @param {File[]} files
+ * @returns {Promise<{ok:boolean,status:number,data:any}>}
+ *   On success data = { upload_id, images: [{original_name, saved_path}] }.
+ */
+async function apiUploadImages(files) {
+  const formData = new FormData();
+  for (const file of files) {
+    // NOTE: do NOT set Content-Type manually — the browser adds the boundary.
+    formData.append("images", file, file.name);
+  }
+  return apiRequest(`${API_BASE_URL}/api/ingredients/upload`, {
+    method: "POST",
+    body: formData,
+  });
+}
+
+/**
+ * POST /api/ingredients/recognize
+ * Body: {"upload_id": "..."}  ->  {"upload_id", "ingredients": [...]}
+ */
+async function apiRecognize(uploadId) {
+  return apiPostJson("/api/ingredients/recognize", { upload_id: uploadId });
+}
+
+/**
+ * POST /api/ingredients/confirm
+ * Body: {"upload_id": "...", "ingredients": [...]}
+ * -> {"upload_id", "confirmed_ingredients": [...]}
+ */
+async function apiConfirmIngredients(uploadId, ingredients) {
+  return apiPostJson("/api/ingredients/confirm", {
+    upload_id: uploadId,
+    ingredients: ingredients,
+  });
+}
+
+/**
+ * POST /api/recipes/generate
+ * Two supported payloads (backend accepts either):
+ *   Recognition mode: { upload_id: "..." }
+ *   Manual mode:      { ingredients: ["tomato", ...] }
+ * -> { recipe: {name, instructions, required_ingredients},
+ *      available_ingredients, missing_ingredients }
+ */
+async function apiGenerateRecipe(payload) {
+  return apiPostJson("/api/recipes/generate", payload);
+}
+
+/**
+ * GET / — backend health check. Returns {"status": "..."} when running.
+ */
+async function apiHealthCheck() {
+  return apiRequest(`${API_BASE_URL}/`, { method: "GET" });
+}
+
+/* ------------------------------------------------------------------ */
+/* Low-level helpers                                                    */
+/* ------------------------------------------------------------------ */
+
+/** JSON POST wrapper. Body must be a plain object. */
+function apiPostJson(path, body) {
+  return apiRequest(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+/**
+ * Central fetch wrapper. Never throws for HTTP-level problems; resolves to
+ * { ok, status, data } where data is the parsed JSON (or null when parsing
+ * fails / no body). Network failures resolve to
+ * { ok:false, status:0, data:{error:"..."} }.
+ */
+async function apiRequest(url, options = {}) {
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (networkError) {
+    // fetch only rejects on network-level failures (backend down, CORS block)
+    return {
+      ok: false,
+      status: 0,
+      data: { error: "Cannot reach the backend. Is the Flask server running on " + API_BASE_URL + " ?" },
+    };
+  }
+
+  let data = null;
+  if (response.status !== 204) {
+    try {
+      data = await response.json();
+    } catch (parseError) {
+      // e.g. Flask 413 HTML body when the request exceeds MAX_CONTENT_LENGTH
+      if (response.status === 413) {
+        data = {
+          error:
+            "Upload is too large. The backend allows up to " +
+            Math.round(MAX_CONTENT_LENGTH_BYTES / (1024 * 1024)) +
+            " MB per request.",
+        };
+      } else {
+        data = { error: `Unexpected non-JSON response (HTTP ${response.status}).` };
+      }
+    }
+  }
+
+  if (!response.ok && data && !data.error) {
+    data = { error: `Request failed with HTTP ${response.status}.` };
+  }
+
+  return { ok: response.ok, status: response.status, data };
+}
+
+/** Fetch raw bytes as a File (used for camera capture blobs). */
+async function blobToFile(blob, filename) {
+  return new File([blob], filename, { type: blob.type || "image/png" });
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" width="120" height="240">
+  <!-- Decorative vegetable garden strip (tileable vertically) -->
+  <g opacity="0.9">
+    <!-- tomato -->
+    <circle cx="60" cy="40" r="18" fill="#E85D2A"/>
+    <ellipse cx="54" cy="34" rx="6" ry="3.5" fill="#F79A82" opacity="0.7"/>
+    <path d="M60 24 q-5 -4 -10 -2 q5 4 10 2 q5 -4 10 -2 q-5 4 -10 2" fill="#5E9973"/>
+    <!-- leaf -->
+    <path d="M60 120 q-4 -26 18 -34 q14 14 5 32 q-9 11 -23 2z" fill="#8FBF9F"/>
+    <path d="M66 116 q6 -16 14 -24" stroke="#44765A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- carrot -->
+    <path d="M52 200 l10 -34 q9 3 8 13 l-14 24 q-7 -1 -4 -3z" fill="#F09A3E"/>
+    <path d="M60 164 q-4 -10 2 -16 M64 166 q0 -11 7 -15" stroke="#5E9973" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
