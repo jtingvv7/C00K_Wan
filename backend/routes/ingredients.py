@@ -8,7 +8,7 @@ function, and translate its errors into JSON error responses.
 
 from flask import Blueprint, jsonify, request
 
-from services import ingredient_service
+from backend.services import ingredient_service
 
 ingredient_bp = Blueprint("ingredients", __name__, url_prefix="/api/ingredients")
 

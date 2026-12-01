@@ -5,8 +5,9 @@ Public entry point exported by ai/__init__.py:
     from ai import recognize_ingredients
     ingredients = recognize_ingredients(image_input)
 
-Contract: returns a list[str] of clean, lowercase ingredient names.
-image_input accepts a file path (str/Path) or raw image bytes.
+Contract: accepts a single image (file path str or raw bytes) or a list of
+them; returns a list[str] of clean, lowercase ingredient names combined
+from all provided images, de-duplicated.
 Raises ValueError on missing API key, empty/invalid image, or malformed
 AI output so the backend turns failures into HTTP 400.
 """
@@ -114,38 +115,53 @@ def _parse_response(content):
 
 
 def recognize_ingredients(image_input):
-    """Recognize visible food ingredients in a photo.
+    """Recognize visible food ingredients in one or more photos.
 
-    image_input: file path (str) or raw image bytes.
-    Returns list[str] of ingredient names.
+    image_input: a single file path (str) or raw image bytes, or a list
+    of them (the backend sends a list of saved upload paths).
+    Returns list[str] of combined, de-duplicated ingredient names.
     Raises ValueError on missing API key, empty/invalid image, or malformed
     AI output.
     """
-    data_url = _to_data_url(image_input)
-    client = _get_client()
+    if isinstance(image_input, (list, tuple)):
+        images = list(image_input)
+        if not images:
+            raise ValueError("Image is empty or invalid.")
+    else:
+        images = [image_input]
 
-    model = (
-        os.environ.get("OPENAI_VISION_MODEL")
-        or os.environ.get("OPENAI_MODEL")
-        or DEFAULT_VISION_MODEL
-    )
-    try:
-        response = client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "user", "content": [
-                    {"type": "text", "text": INGREDIENT_RECOGNITION_PROMPT},
-                    {"type": "image_url", "image_url": {"url": data_url}},
-                ]},
-            ],
-            temperature=0.2,
+    combined = []
+    for image in images:
+        data_url = _to_data_url(image)
+        client = _get_client()
+
+        model = (
+            os.environ.get("OPENAI_VISION_MODEL")
+            or os.environ.get("OPENAI_MODEL")
+            or DEFAULT_VISION_MODEL
         )
-    except Exception as exc:
-        from openai import BadRequestError
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "user", "content": [
+                        {"type": "text", "text": INGREDIENT_RECOGNITION_PROMPT},
+                        {"type": "image_url", "image_url": {"url": data_url}},
+                    ]},
+                ],
+                temperature=0.2,
+            )
+        except Exception as exc:
+            from openai import BadRequestError
 
-        if isinstance(exc, BadRequestError):
-            # Usually means the bytes are not a decodable image.
-            raise ValueError(f"Image was rejected by the vision model: {exc}") from exc
-        raise
+            if isinstance(exc, BadRequestError):
+                # Usually means the bytes are not a decodable image.
+                raise ValueError(
+                    f"Image was rejected by the vision model: {exc}"
+                ) from exc
+            raise
 
-    return _parse_response(response.choices[0].message.content)
+        combined.extend(_parse_response(response.choices[0].message.content))
+
+    # Preserve order but drop duplicates across the image set.
+    return list(dict.fromkeys(combined))

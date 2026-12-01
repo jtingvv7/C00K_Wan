@@ -8,3 +8,6 @@ __pycache__/
 backend/venv/
 backend/.venv/
 backend/uploads/
+*.log
+backend_server.log
+frontend_server.log

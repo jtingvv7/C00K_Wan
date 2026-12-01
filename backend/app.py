@@ -7,9 +7,9 @@ blueprints. Run with:  python app.py  (development server on port 5000)
 
 from flask import Flask
 
-from config import ALLOWED_EXTENSIONS, MAX_CONTENT_LENGTH, UPLOAD_FOLDER
-from routes.ingredients import ingredient_bp
-from routes.recipes import recipe_bp
+from backend.config import ALLOWED_EXTENSIONS, MAX_CONTENT_LENGTH, UPLOAD_FOLDER
+from backend.routes.ingredients import ingredient_bp
+from backend.routes.recipes import recipe_bp
 
 
 def create_app():

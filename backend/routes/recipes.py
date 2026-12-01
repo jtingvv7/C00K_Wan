@@ -5,7 +5,7 @@ recipe generation, missing-ingredient comparison, final results.
 
 from flask import Blueprint, jsonify, request
 
-from services import ingredient_service, recipe_service
+from backend.services import ingredient_service, recipe_service
 
 recipe_bp = Blueprint("recipes", __name__, url_prefix="/api/recipes")
 
@@ -17,6 +17,9 @@ def generate():
     Accepts either:
       {"upload_id": "..."}      -> uses the confirmed ingredients from step 4
       {"ingredients": [...]}    -> uses an explicit ingredient list
+    Optional in both cases:
+      {"excluded_recipes": [...]} -> previously generated recipe names the
+                                     AI should avoid (regenerate feature).
     """
     data = request.get_json(silent=True) or {}
     try:
@@ -24,7 +27,10 @@ def generate():
             ingredients = ingredient_service.get_confirmed_ingredients(data["upload_id"])
         else:
             ingredients = data.get("ingredients", [])
-        return jsonify(recipe_service.generate_recipe(ingredients)), 200
+        excluded = data.get("excluded_recipes") or []
+        if not isinstance(excluded, list):
+            raise ValueError("'excluded_recipes' must be a list of recipe names.")
+        return jsonify(recipe_service.generate_recipe(ingredients, excluded)), 200
     except KeyError as exc:
         return jsonify({"error": str(exc)}), 404
     except ValueError as exc:

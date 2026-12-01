@@ -64,13 +64,23 @@ async function apiConfirmIngredients(uploadId, ingredients) {
 
 /**
  * POST /api/recipes/generate
- * Two supported payloads (backend accepts either):
+ * Payload (backend accepts either):
  *   Recognition mode: { upload_id: "..." }
  *   Manual mode:      { ingredients: ["tomato", ...] }
+ * Optional in both cases:
+ *   excluded_recipes: ["<previous recipe name>", ...]  (regenerate feature)
  * -> { recipe: {name, instructions, required_ingredients},
  *      available_ingredients, missing_ingredients }
  */
 async function apiGenerateRecipe(payload) {
+  // Merge the accumulated exclusion list, if any, into whatever payload
+  // the caller built (upload_id or ingredients mode).
+  if (appState.excludedRecipes.length) {
+    return apiPostJson("/api/recipes/generate", {
+      ...payload,
+      excluded_recipes: appState.excludedRecipes,
+    });
+  }
   return apiPostJson("/api/recipes/generate", payload);
 }
 
