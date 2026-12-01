@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360">
+  <!-- COOK_Wan hero illustration: fresh vegetables on a cutting board -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3E6"/>
+      <stop offset="1" stop-color="#FDE7D2"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8C89B"/>
+      <stop offset="1" stop-color="#D9B583"/>
+    </linearGradient>
+    <linearGradient id="tomato" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F26B4E"/>
+      <stop offset="1" stop-color="#D14A2B"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FBF9F"/>
+      <stop offset="1" stop-color="#5E9973"/>
+    </linearGradient>
+    <linearGradient id="carrot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F09A3E"/>
+      <stop offset="1" stop-color="#D97B26"/>
+    </linearGradient>
+    <linearGradient id="pan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A4340"/>
+      <stop offset="1" stop-color="#2F2A26"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="560" height="360" rx="28" fill="url(#bg)"/>
+  <!-- soft decorative blobs -->
+  <circle cx="500" cy="40" r="70" fill="#B8D8C4" opacity="0.25"/>
+  <circle cx="60" cy="320" r="80" fill="#F4B896" opacity="0.25"/>
+
+  <!-- cutting board -->
+  <rect x="80" y="200" width="400" height="110" rx="24" fill="url(#board)"/>
+  <circle cx="452" cy="255" r="8" fill="#C4A16C"/>
+
+  <!-- pan on the board -->
+  <ellipse cx="200" cy="245" rx="62" ry="26" fill="url(#pan)"/>
+  <rect x="258" y="238" width="58" height="12" rx="6" fill="#2F2A26"/>
+  <ellipse cx="200" cy="240" rx="52" ry="20" fill="#6B625D"/>
+  <!-- fried egg in pan -->
+  <ellipse cx="196" cy="240" rx="30" ry="14" fill="#FDF8F2"/>
+  <circle cx="192" cy="240" r="9" fill="#F2B33D"/>
+
+  <!-- tomato -->
+  <circle cx="330" cy="236" r="34" fill="url(#tomato)"/>
+  <ellipse cx="318" cy="226" rx="10" ry="6" fill="#F79A82" opacity="0.7"/>
+  <path d="M330 202 q-10 -8 -20 -4 q10 8 20 4 q10 -8 20 -4 q-10 8 -20 4" fill="#5E9973"/>
+  <rect x="328" y="194" width="5" height="10" rx="2.5" fill="#4C7D5E"/>
+
+  <!-- carrot -->
+  <path d="M398 268 l16 -52 q14 4 12 20 l-22 36 q-10 -2 -6 -4z" fill="url(#carrot)" transform="rotate(8 406 240)"/>
+  <path d="M410 210 q-6 -16 4 -26 M416 212 q0 -18 12 -24 M404 208 q-12 -10 -10 -22" stroke="#5E9973" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <!-- lettuce / leaf -->
+  <path d="M448 250 q-6 -44 30 -56 q22 22 8 52 q-16 18 -38 4z" fill="url(#leaf)"/>
+  <path d="M458 246 q10 -28 22 -40" stroke="#44765A" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- garlic + pepper flakes on board -->
+  <ellipse cx="286" cy="272" rx="12" ry="9" fill="#F3E8D8"/>
+  <path d="M286 264 q-2 -6 0 -8" stroke="#D9C7AC" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="120" cy="284" r="3" fill="#D14A2B"/>
+  <circle cx="132" cy="290" r="3" fill="#F09A3E"/>
+  <circle cx="126" cy="296" r="3" fill="#5E9973"/>
+
+  <!-- steam -->
+  <path d="M180 196 q8 -18 -4 -34 M204 192 q10 -20 -2 -40 M228 196 q8 -18 -4 -34"
+        stroke="#C9BBA8" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- scattered dots -->
+  <circle cx="90" cy="70" r="5" fill="#E07A45" opacity="0.5"/>
+  <circle cx="470" cy="90" r="6" fill="#8FBF9F" opacity="0.6"/>
+  <circle cx="120" cy="120" r="4" fill="#F2B33D" opacity="0.6"/>
+  <circle cx="430" cy="60" r="4" fill="#D14A2B" opacity="0.4"/>
+</svg>
