@@ -15,6 +15,7 @@ import os
 
 from dotenv import load_dotenv
 
+from ai.ingredient_matcher import get_missing_ingredients
 from ai.prompts import SYSTEM_PROMPT, build_user_prompt
 
 # Load OPENAI_API_KEY from the project root .env (read-only usage here).
@@ -102,3 +103,18 @@ def generate_recipe(ingredients):
     )
 
     return _parse_response(response.choices[0].message.content)
+
+
+def generate_recipe_with_missing(ingredients):
+    """Generate one recipe and also compute which required ingredients the
+    user is missing.
+
+    Returns the generate_recipe dict plus a "missing_ingredients" key
+    (sorted list[str]). Raises ValueError under the same conditions as
+    generate_recipe.
+    """
+    recipe = generate_recipe(ingredients)
+    recipe["missing_ingredients"] = get_missing_ingredients(
+        ingredients, recipe["required_ingredients"]
+    )
+    return recipe
