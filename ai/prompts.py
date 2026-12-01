@@ -20,6 +20,20 @@ SYSTEM_PROMPT = (
 )
 
 
+INGREDIENT_RECOGNITION_PROMPT = (
+    "You are a kitchen vision assistant. Look at the photo and list every "
+    "food ingredient you can clearly see in it. Respond ONLY with a JSON "
+    "object (no markdown fences, no extra text) in this exact shape:\n"
+    '{"ingredients": ["<ingredient>", ...]}\n'
+    "Rules:\n"
+    "- List only food ingredients that are actually visible; ignore "
+    "packaging text, people, utensils, and background objects.\n"
+    "- Use short, lowercase, singular ingredient names (e.g. 'egg', "
+    "'tomato', 'rice').\n"
+    "- If no food ingredients are visible, return an empty list."
+)
+
+
 def build_user_prompt(ingredients):
     """Build the user message listing the confirmed ingredients."""
     joined = ", ".join(ingredients)
