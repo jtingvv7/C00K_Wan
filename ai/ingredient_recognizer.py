@@ -1,0 +1,151 @@
+"""
+AI ingredient recognition from photos via the OpenAI vision API.
+
+Public entry point exported by ai/__init__.py:
+    from ai import recognize_ingredients
+    ingredients = recognize_ingredients(image_input)
+
+Contract: returns a list[str] of clean, lowercase ingredient names.
+image_input accepts a file path (str/Path) or raw image bytes.
+Raises ValueError on missing API key, empty/invalid image, or malformed
+AI output so the backend turns failures into HTTP 400.
+"""
+
+import base64
+import json
+import os
+
+from dotenv import load_dotenv
+
+from ai.prompts import INGREDIENT_RECOGNITION_PROMPT
+
+# Load OPENAI_API_KEY from the project root .env (read-only usage here).
+load_dotenv()
+
+# Model precedence: OPENAI_VISION_MODEL, then OPENAI_MODEL, then default.
+DEFAULT_VISION_MODEL = "gpt-4o-mini"
+
+# Data URLs longer than this are rejected before hitting the API (10 MB
+# of base64 text is already far more than any sensible photo).
+_MAX_BASE64_CHARS = 10_000_000
+
+_client = None
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "OPENAI_API_KEY is not set. Add it to the project .env file."
+            )
+        from openai import OpenAI
+
+        _client = OpenAI(api_key=api_key)
+    return _client
+
+
+def _to_data_url(image_input):
+    """Convert a file path or raw bytes into a base64 image data URL."""
+    if isinstance(image_input, (str, bytes)):
+        is_path = isinstance(image_input, str) and os.path.exists(image_input)
+    else:
+        raise ValueError(
+            "image_input must be a file path or raw image bytes, got "
+            f"{type(image_input).__name__}."
+        )
+
+    if is_path:
+        try:
+            with open(image_input, "rb") as fh:
+                data = fh.read()
+        except OSError as exc:
+            raise ValueError(f"Could not read image file: {exc}") from exc
+    elif isinstance(image_input, str):
+        raise ValueError(f"Image file not found: {image_input}")
+    elif isinstance(image_input, (bytes, bytearray)) and image_input:
+        data = bytes(image_input)
+    else:
+        raise ValueError("Image is empty or invalid.")
+
+    if not data:
+        raise ValueError("Image is empty or invalid.")
+
+    encoded = base64.b64encode(data).decode("ascii")
+    if len(encoded) > _MAX_BASE64_CHARS:
+        raise ValueError("Image is too large to send to the vision model.")
+
+    return f"data:image/jpeg;base64,{encoded}"
+
+
+def _parse_response(content):
+    """Parse the model reply into a clean list[str], raising ValueError on
+    anything malformed so the backend turns it into HTTP 400."""
+    text = content.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.startswith("json"):
+            text = text[4:]
+        text = text.strip()
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"AI returned invalid JSON: {exc}") from exc
+
+    if not isinstance(data, dict) or "ingredients" not in data:
+        raise ValueError("AI response is missing the 'ingredients' key.")
+    items = data["ingredients"]
+    if not isinstance(items, list) or not all(
+        isinstance(item, str) for item in items
+    ):
+        raise ValueError("AI 'ingredients' value is not a list of strings.")
+
+    # Clean, lowercase, de-duplicated names (backend compares case- and
+    # whitespace-insensitively, but sending clean names keeps results sane).
+    seen = set()
+    ingredients = []
+    for item in items:
+        name = item.strip().lower()
+        if name and name not in seen:
+            seen.add(name)
+            ingredients.append(name)
+    return ingredients
+
+
+def recognize_ingredients(image_input):
+    """Recognize visible food ingredients in a photo.
+
+    image_input: file path (str) or raw image bytes.
+    Returns list[str] of ingredient names.
+    Raises ValueError on missing API key, empty/invalid image, or malformed
+    AI output.
+    """
+    data_url = _to_data_url(image_input)
+    client = _get_client()
+
+    model = (
+        os.environ.get("OPENAI_VISION_MODEL")
+        or os.environ.get("OPENAI_MODEL")
+        or DEFAULT_VISION_MODEL
+    )
+    try:
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "user", "content": [
+                    {"type": "text", "text": INGREDIENT_RECOGNITION_PROMPT},
+                    {"type": "image_url", "image_url": {"url": data_url}},
+                ]},
+            ],
+            temperature=0.2,
+        )
+    except Exception as exc:
+        from openai import BadRequestError
+
+        if isinstance(exc, BadRequestError):
+            # Usually means the bytes are not a decodable image.
+            raise ValueError(f"Image was rejected by the vision model: {exc}") from exc
+        raise
+
+    return _parse_response(response.choices[0].message.content)
