@@ -32,6 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
   setBackendBanner(false); // hidden by default; re-checked below
   checkBackendHealth();
   wireEvents();
+  wireDishEvents();
+  initDishFeature(); // restores Guest mode or a previous sign-in
   ui.showStep(1);
 });
 
@@ -510,6 +512,83 @@ async function onRegenerateRecipe() {
   setBusy(false);
   ui.setButtonLoading(document.getElementById("regenerateBtn"), "regenSpinner", ".regen-btn-icon", false);
   finishGeneration(result);
+}
+
+/* ------------------------------------------------------------------ */
+/* My Dishes + optional account (dual-mode feature)                     */
+/* ------------------------------------------------------------------ */
+
+function wireDishEvents() {
+  // Navbar
+  document.getElementById("authNavBtn").addEventListener("click", openAuthModal);
+  document.getElementById("myDishesNavBtn").addEventListener("click", openMyDishes);
+
+  // Auth modal
+  document.getElementById("authForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    submitAuth(document.getElementById("authTitle").textContent === "Create Account"
+      ? "register" : "login");
+  });
+  document.getElementById("showRegisterBtn").addEventListener("click", () => setAuthMode("register"));
+  document.getElementById("showLoginBtn").addEventListener("click", () => setAuthMode("login"));
+
+  // My Dishes tab controls
+  document.getElementById("backToCookingBtn").addEventListener("click", () => {
+    // Return to the recipe if one is showing, otherwise restart the flow.
+    if (appState.recipes) {
+      ui.showStep(5);
+    } else {
+      startOver();
+    }
+  });
+  document.getElementById("syncNowBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    refreshDishes();
+  });
+  document.getElementById("logoutBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    signOut();
+  });
+
+  // Guest sign-in shortcuts
+  for (const id of ["guestSignInLink", "guestSignInLink2"]) {
+    document.getElementById(id).addEventListener("click", (e) => {
+      e.preventDefault();
+      setAuthMode("login");
+      openAuthModal();
+    });
+  }
+
+  // Dish grid actions (cards are re-rendered, so delegate)
+  document.getElementById("dishGrid").addEventListener("click", (e) => {
+    const openBtn = e.target.closest("[data-open-dish]");
+    if (openBtn) {
+      const dish = dishState.dishes.find(
+        (d) => String(d.id) === openBtn.dataset.openDish
+      );
+      if (dish) ui.showDishDetail(dish);
+      return;
+    }
+    const delBtn = e.target.closest("[data-delete-dish]");
+    if (delBtn) onDeleteDish(delBtn.dataset.deleteDish);
+  });
+
+  // Save dish from recipe results
+  document.getElementById("saveDishBtn").addEventListener("click", () => {
+    saveCurrentDish("dishPhotoInput");
+  });
+
+  // Live-sync the inline mode badge when auth state changes
+  const observer = new MutationObserver(updateInlineDishBadge);
+  const badge = document.getElementById("dishModeBadge");
+  observer.observe(badge, { childList: true, characterData: true, subtree: true });
+  updateInlineDishBadge();
+}
+
+function updateInlineDishBadge() {
+  const badge = document.getElementById("dishModeBadge");
+  const inline = document.getElementById("dishModeBadgeInline");
+  if (inline && badge) inline.textContent = badge.textContent;
 }
 
 /* ------------------------------------------------------------------ */

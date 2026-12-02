@@ -8,6 +8,8 @@ blueprints. Run with:  python app.py  (development server on port 5000)
 from flask import Flask
 
 from backend.config import ALLOWED_EXTENSIONS, MAX_CONTENT_LENGTH, UPLOAD_FOLDER
+from backend.routes.accounts import account_bp
+from backend.routes.dishes import dishes_bp
 from backend.routes.ingredients import ingredient_bp
 from backend.routes.recipes import recipe_bp
 
@@ -20,6 +22,8 @@ def create_app():
 
     app.register_blueprint(ingredient_bp)
     app.register_blueprint(recipe_bp)
+    app.register_blueprint(account_bp)
+    app.register_blueprint(dishes_bp)
 
     @app.route("/")
     def index():

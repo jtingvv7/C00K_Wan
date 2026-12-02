@@ -571,3 +571,37 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   My Dishes + auth (dual-mode feature)
+   ========================================================================== */
+
+.dish-card {
+  overflow: hidden;
+}
+
+.dish-thumb {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.dish-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: var(--sage, #7c9885);
+  background: rgba(124, 152, 133, 0.12);
+}
+
+#authNavBtn.signed-in {
+  background: var(--sage, #7c9885);
+  border-color: var(--sage, #7c9885);
+}
+
+.mode-badge.synced {
+  background: var(--sage, #7c9885);
+  color: #fff;
+}

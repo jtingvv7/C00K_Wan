@@ -10,10 +10,12 @@
 const STEP_NAMES = ["Upload", "Recognize", "Ingredients", "Confirm", "Recipe"];
 
 function showStep(n) {
-  for (let i = 1; i <= 5; i++) {
+  const maxPanel = 6; // panel-6 = My Dishes tab
+  for (let i = 1; i <= maxPanel; i++) {
     document.getElementById(`panel-${i}`).classList.toggle("d-none", i !== n);
   }
-  updateStepper(n);
+  // Stepper only covers the cooking flow (steps 1-5).
+  if (n <= 5) updateStepper(n);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -252,6 +254,69 @@ function fillIngredientList(listId, items, kindFor) {
   });
 }
 
+/* ---------- My Dishes (Step 6 / tab) ---------- */
+
+function renderDishList(dishes, signedIn) {
+  const grid = document.getElementById("dishGrid");
+  const empty = document.getElementById("dishesEmptyMsg");
+  grid.innerHTML = "";
+
+  if (!dishes.length) {
+    empty.classList.remove("d-none");
+    return;
+  }
+  empty.classList.add("d-none");
+
+  dishes.forEach((dish) => {
+    const col = document.createElement("div");
+    col.className = "col-12 col-sm-6 col-md-4";
+    const date = dish.saved_date
+      ? new Date(dish.saved_date * 1000).toLocaleDateString()
+      : "";
+    const thumb = dish.photo
+      ? `<img src="${dish.photo}" class="dish-thumb" alt="Photo of ${escapeHtml(dish.name)}">`
+      : `<div class="dish-thumb dish-thumb-empty"><i class="bi bi-egg-fried"></i></div>`;
+    col.innerHTML = `
+      <div class="card app-card dish-card h-100">
+        ${thumb}
+        <div class="card-body p-3">
+          <h3 class="h6 fw-bold mb-1">${escapeHtml(dish.name)}</h3>
+          <p class="text-muted small mb-2">Saved ${escapeHtml(date)}</p>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary" data-open-dish="${dish.id}">
+              <i class="bi bi-book me-1"></i>Open
+            </button>
+            <button class="btn btn-sm btn-outline-danger" data-delete-dish="${dish.id}">
+              <i class="bi bi-trash me-1"></i>Delete
+            </button>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(col);
+  });
+}
+
+/** Full cooking steps inside a modal (works for both saved and live recipes). */
+function showDishDetail(dish) {
+  document.getElementById("dishDetailTitle").textContent = dish.name || "Unnamed dish";
+  const required = dish.required_ingredients || [];
+  document.getElementById("dishDetailIngredients").innerHTML = required.length
+    ? required.map((n) => `<span class="confirmed-chip"><i class="bi bi-egg-fried"></i>${escapeHtml(n)}</span>`).join("")
+    : '<span class="text-muted small">No ingredient list saved.</span>';
+  const block = document.getElementById("dishDetailInstructions");
+  block.innerHTML = "";
+  String(dish.instructions || "")
+    .split(/\n+/)
+    .filter((line) => line.trim())
+    .forEach((line) => {
+      const p = document.createElement("p");
+      p.textContent = line.replace(/^\s*\d+[.)]\s*/, "");
+      block.appendChild(p);
+    });
+  const modalEl = document.getElementById("dishDetailModal");
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
 /* ---------- Utilities ---------- */
 
 function escapeHtml(text) {
@@ -300,6 +365,8 @@ const ui = {
   escapeHtml,
   isValidImageFile,
   clearContainer,
+  renderDishList,
+  showDishDetail,
 };
 
 window.ui = ui;
