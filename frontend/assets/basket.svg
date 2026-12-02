@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170" aria-hidden="true">
+  <!-- Hand-drawn grocery basket with vegetables, warm brown line art -->
+  <g stroke="#49392E" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- greens peeking out -->
+    <path d="M70 62 q-6 -18 8 -26 q10 8 4 26" fill="#89947B"/>
+    <path d="M96 58 q0 -16 14 -18 q6 12 -4 22" fill="#89947B"/>
+    <!-- carrot -->
+    <path d="M124 66 l24 -8 l-16 20 z" fill="#A88968"/>
+    <!-- basket body -->
+    <path d="M46 74 h108 l-10 62 q-2 10 -12 10 h-64 q-10 0 -12 -10 z" fill="#D8C3A5"/>
+    <!-- weave lines -->
+    <path d="M52 92 h96 M56 110 h88 M60 128 h80" stroke-width="3"/>
+    <path d="M74 74 l6 72 M100 74 l0 72 M126 74 l-6 72" stroke-width="3"/>
+    <!-- handle -->
+    <path d="M66 74 q34 -40 68 0" stroke-width="4"/>
+  </g>
+</svg>

@@ -28,13 +28,19 @@ const capturedImages = []; // photos taken with the camera this session
 /* ------------------------------------------------------------------ */
 
 document.addEventListener("DOMContentLoaded", () => {
-  ui.initStepperIcons();
   setBackendBanner(false); // hidden by default; re-checked below
   checkBackendHealth();
   wireEvents();
+  wireCookingEvents();
   wireDishEvents();
   initDishFeature(); // restores Guest mode or a previous sign-in
-  ui.showStep(1);
+  // Welcome is always the first screen; a deep hash link may reopen a page.
+  if (location.hash && location.hash !== "#/welcome") {
+    ui.handleHashNavigation();
+  } else {
+    ui.showStep(0);
+  }
+  window.addEventListener("hashchange", () => ui.handleHashNavigation());
 });
 
 async function checkBackendHealth() {
@@ -110,7 +116,8 @@ function wireEvents() {
     e.preventDefault();
     addIngredient();
   });
-  document.getElementById("chipsContainer").addEventListener("click", (e) => {
+  // Chip actions live inside the fridge shelf (chips are re-rendered, so delegate)
+  document.getElementById("chipsBox").addEventListener("click", (e) => {
     const removeBtn = e.target.closest("[data-remove]");
     if (removeBtn) {
       appState.ingredients.splice(Number(removeBtn.dataset.remove), 1);
@@ -134,6 +141,9 @@ function wireEvents() {
   document.getElementById("startOverBtn").addEventListener("click", startOver);
 
   /* Step 5 — results */
+  document.getElementById("chooseRecipeBtn").addEventListener("click", () => {
+    if (appState.recipes) cooking.openCookingMode(appState.recipes);
+  });
   document.getElementById("cookAnotherBtn").addEventListener("click", startOver);
   document.getElementById("regenerateBtn").addEventListener("click", onRegenerateRecipe);
   document.getElementById("backToIngredientsBtn").addEventListener("click", () => {
@@ -149,10 +159,18 @@ function wireEvents() {
   });
   document.getElementById("startOverBtnNav").addEventListener("click", startOver);
 
-  /* Hero CTA: scroll to the upload card */
-  document.getElementById("heroUploadBtn").addEventListener("click", () => {
-    document.getElementById("panel-1").scrollIntoView({ behavior: "smooth", block: "start" });
+  /* Welcome panel: two simple text buttons, illustration left / text right */
+  document.getElementById("heroGetStartedBtn").addEventListener("click", () => ui.showStep(1));
+  document.getElementById("authNavBtnWelcome").addEventListener("click", () => {
+    setAuthMode("login");
+    openAuthModal();
   });
+  document.getElementById("authBackToHomeBtn").addEventListener("click", () => {
+    bootstrap.Modal.getInstance(document.getElementById("authModal"))?.hide();
+    ui.showStep(0);
+  });
+  document.getElementById("uploadManualEntryBtn").addEventListener("click", enterManualMode);
+  document.getElementById("backToWelcomeBtn").addEventListener("click", () => ui.showStep(0));
 }
 
 /* ------------------------------------------------------------------ */
@@ -541,6 +559,7 @@ function wireDishEvents() {
       startOver();
     }
   });
+  document.getElementById("startCookingBtn").addEventListener("click", startOver);
   document.getElementById("syncNowBtn").addEventListener("click", (e) => {
     e.preventDefault();
     refreshDishes();
@@ -571,11 +590,6 @@ function wireDishEvents() {
     }
     const delBtn = e.target.closest("[data-delete-dish]");
     if (delBtn) onDeleteDish(delBtn.dataset.deleteDish);
-  });
-
-  // Save dish from recipe results
-  document.getElementById("saveDishBtn").addEventListener("click", () => {
-    saveCurrentDish("dishPhotoInput");
   });
 
   // Live-sync the inline mode badge when auth state changes
@@ -626,6 +640,6 @@ function startOver() {
   capturedImages.length = 0;
 
   ui.resetUploadPanel();
-  ui.showStep(1);
+  ui.showStep(0);
   ui.showToast("Started a new session.", "info", 2500);
 }

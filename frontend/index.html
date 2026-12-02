@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>COOK_Wan — Cook What You Have</title>
+  <title>COOK_Wan — Make Every Dish Your Own</title>
 
   <!-- Bootstrap 5 -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -12,7 +12,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
@@ -27,22 +27,16 @@
         <span class="brand-text">COOK_Wan</span>
       </a>
 
-      <!-- Stepper (display-only; state is managed by app.js) -->
-      <ol class="stepper d-none d-md-flex mb-0" id="stepper">
-        <li class="step" data-step="1"><span class="step-dot"><i class="bi bi-camera"></i></span><span class="step-label">Upload</span></li>
-        <li class="step" data-step="2"><span class="step-dot"><i class="bi bi-magic"></i></span><span class="step-label">Recognize</span></li>
-        <li class="step" data-step="3"><span class="step-dot"><i class="bi bi-basket"></i></span><span class="step-label">Ingredients</span></li>
-        <li class="step" data-step="4"><span class="step-dot"><i class="bi bi-check2-circle"></i></span><span class="step-label">Confirm</span></li>
-        <li class="step" data-step="5"><span class="step-dot"><i class="bi bi-egg-fried"></i></span><span class="step-label">Recipe</span></li>
-      </ol>
+      <!-- Page-level flow indicator (replaces the old navbar stepper) -->
+      <span class="flow-indicator d-none d-md-inline" id="flowIndicator"></span>
 
       <button class="btn btn-outline-light btn-sm d-md-none" id="startOverBtnNav" type="button">Start Over</button>
 
       <div class="d-flex align-items-center gap-2 ms-md-auto">
         <button class="btn btn-outline-light btn-sm" id="myDishesNavBtn" type="button"
                 title="View your saved dishes">
-          <i class="bi bi-journal-bookmark me-1"></i>My Dishes
-          <span class="badge text-bg-light ms-1" id="dishCountBadge">0</span>
+          <i class="bi bi-journal-bookmark me-1"></i>My Cooking Journal
+          <span class="badge ms-1" id="dishCountBadge">0</span>
         </button>
         <button class="btn btn-light btn-sm" id="authNavBtn" type="button">
           <i class="bi bi-person-circle me-1"></i><span id="authNavLabel">Sign In / Sync</span>
@@ -51,8 +45,8 @@
     </div>
   </nav>
 
-  <!-- Mobile step indicator -->
-  <div class="mobile-step-pill d-md-none" id="mobileStepPill">Step 1 of 5 · Upload</div>
+  <!-- Page-level flow indicator (mobile) -->
+  <div class="mobile-step-pill d-md-none d-none" id="mobileStepPill"></div>
 
   <!-- Backend offline banner -->
   <div class="alert alert-warning text-center mb-0 d-none" id="backendBanner" role="alert">
@@ -65,55 +59,50 @@
 
   <main class="container app-main">
 
-    <!-- ===================== Hero ===================== -->
-    <section class="hero" id="heroSection">
-      <div class="row align-items-center g-4 g-lg-5">
-        <div class="col-12 col-lg-6 text-center text-lg-start">
-          <span class="hero-badge"><i class="bi bi-stars me-1"></i>AI-powered recipe discovery</span>
-          <h1 class="hero-title mt-3">Cook what <span class="hero-accent">you have.</span></h1>
-          <p class="hero-sub mt-3">Snap a photo of the ingredients in your kitchen — our AI turns them
-            into a delicious recipe and tells you exactly what's missing.</p>
-          <div class="d-flex gap-3 justify-content-center justify-content-lg-start mt-4 flex-wrap align-items-center">
-            <button class="btn btn-primary btn-lg hero-cta-btn" id="heroUploadBtn" type="button"
-                    aria-label="Scroll down to the ingredient upload section">
-              <i class="bi bi-arrow-down-circle me-2"></i>Start Cooking
-            </button>
-            <span class="hero-note"><i class="bi bi-box-arrow-down me-1"></i>Takes you to the upload section below</span>
+    <!-- ===================== VIEW 0: WELCOME (single screen) ===================== -->
+    <section class="panel" id="panel-0">
+      <div class="welcome-page">
+        <div class="row align-items-center g-4 g-lg-5 justify-content-center">
+          <div class="col-12 col-lg-6 text-center welcome-art-col">
+            <img src="assets/kitchen-hero.svg"
+                 alt="Hand-drawn illustration of a cosy Japanese home kitchen with wooden cabinets, a steaming pot, and fresh vegetables"
+                 class="hero-illustration img-fluid welcome-hero-art">
           </div>
-          <div class="hero-stats d-flex gap-4 justify-content-center justify-content-lg-start mt-4">
-            <div><strong>5</strong><small>workflow steps</small></div>
-            <div><strong>5</strong><small>image formats</small></div>
-            <div><strong>1</strong><small>tap to recipe</small></div>
+          <div class="col-12 col-lg-5 text-center text-lg-start">
+            <h1 class="hero-title">What's Cooking Today?</h1>
+            <p class="hero-sub mt-3">Turn your everyday ingredients into something delicious.</p>
+            <div class="d-grid d-sm-flex gap-3 mt-4 justify-content-center justify-content-lg-start align-items-center">
+              <button class="btn btn-primary btn-lg px-4" id="heroGetStartedBtn" type="button">Get Started</button>
+              <button class="btn btn-outline-primary btn-lg" id="authNavBtnWelcome" type="button">Sign In</button>
+            </div>
           </div>
-        </div>
-        <div class="col-12 col-lg-6">
-          <img src="assets/hero-food.svg" alt="Fresh vegetables and a frying pan on a wooden cutting board"
-               class="hero-illustration img-fluid">
         </div>
       </div>
     </section>
 
     <!-- ===================== STEP 1: UPLOAD ===================== -->
-    <section class="panel" id="panel-1">
+    <section class="panel d-none kitchen-page" id="panel-1">
       <div class="row justify-content-center">
         <div class="col-12 col-lg-9">
+          <div class="text-center mb-4">
+            <h2 class="panel-title">What's in Your Kitchen?</h2>
+            <p class="page-subtitle mx-auto mt-2">Show us your ingredients, and let's discover something delicious.</p>
+          </div>
           <div class="card app-card p-4 p-md-5">
-            <h2 class="panel-title"><i class="bi bi-camera2 me-2 accent"></i>Add your ingredients</h2>
             <p class="text-muted">Step 1 of 3 — <strong>select</strong> photos below, review them, then press
-              <strong>Upload Ingredients</strong>. Photos are only sent to the server when you upload.</p>
+              <strong>Generate My Recipe</strong>. Photos are only sent to the server when you upload.</p>
 
-            <!-- Image selection buttons (step 1: choose source) -->
-            <p class="small fw-bold text-uppercase text-muted mb-2 selection-label"><i class="bi bi-1-circle me-1"></i>Choose your photos</p>
+            <!-- Image selection buttons -->
             <div class="d-grid d-sm-flex gap-3 justify-content-sm-center mb-4">
               <button class="btn btn-primary btn-lg" id="openCameraBtn" type="button">
                 <i class="bi bi-camera me-2"></i>Take a Photo
               </button>
-              <button class="btn btn-sage btn-lg" id="openGalleryBtn" type="button">
+              <button class="btn btn-outline-primary btn-lg" id="openGalleryBtn" type="button">
                 <i class="bi bi-images me-2"></i>Upload from Gallery
               </button>
             </div>
 
-            <!-- Drop zone (gallery shortcut + drag & drop) -->
+            <!-- Drop zone -->
             <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Drop images here or click to browse">
               <i class="bi bi-cloud-arrow-up drop-zone-icon"></i>
               <p class="mb-1 fw-semibold">Drag &amp; drop images here, or click to browse</p>
@@ -130,7 +119,7 @@
                 <button class="btn btn-primary btn-lg" id="captureBtn" type="button">
                   <i class="bi bi-camera-fill me-2"></i>Capture
                 </button>
-                <button class="btn btn-outline-secondary" id="closeCameraBtn" type="button">
+                <button class="btn btn-outline-primary" id="closeCameraBtn" type="button">
                   <i class="bi bi-x-lg me-2"></i>Close Camera
                 </button>
               </div>
@@ -154,47 +143,64 @@
             </div>
 
             <!-- Preview strip -->
-            <p class="small fw-bold text-uppercase text-muted mb-2 selection-label d-none" id="reviewLabel"><i class="bi bi-2-circle me-1"></i>Review your selection</p>
+            <p class="small fw-bold mb-2 mt-4 selection-label d-none" id="reviewLabel">Your photos</p>
             <div id="previewWrap" class="d-none mt-0">
               <div class="d-flex justify-content-between align-items-center mb-2">
-                <h3 class="h6 mb-0">Selected photos <span class="badge text-bg-primary" id="imageCountBadge">0</span></h3>
+                <h3 class="h6 mb-0">Selected photos <span class="badge mode-badge" id="imageCountBadge">0</span></h3>
                 <button class="btn btn-sm btn-link text-danger p-0" id="clearAllBtn" type="button">Remove all</button>
               </div>
               <div class="row g-3" id="previewRow"></div>
             </div>
 
-            <!-- Upload action (step 3: send to backend) -->
-            <p class="small fw-bold text-uppercase text-muted mb-2 mt-4 selection-label"><i class="bi bi-3-circle me-1"></i>Then upload to continue</p>
-            <div class="d-grid">
+            <!-- Upload action -->
+            <div class="d-grid mt-4">
               <button class="btn btn-primary btn-lg" id="uploadBtn" type="button" disabled>
                 <span class="spinner-border spinner-border-sm d-none me-2" id="uploadSpinner"></span>
-                <i class="bi bi-cloud-arrow-up me-2 upload-btn-icon"></i>Upload Ingredients
+                <i class="bi bi-magic me-2 upload-btn-icon"></i>Generate My Recipe
               </button>
               <div class="form-text text-center mt-2" id="uploadHint">Select at least one photo to continue.</div>
+            </div>
+            <!-- Manual entry: secondary card with hand-drawn basket illustration -->
+            <div class="manual-entry-card d-flex align-items-center gap-3 mt-4" id="manualEntryCard"
+                 role="button" tabindex="0" aria-label="Enter your ingredients manually instead of photos">
+              <img src="assets/basket.svg" alt="" aria-hidden="true" class="manual-entry-art">
+              <div class="flex-grow-1">
+                <h3 class="h6 fw-bold mb-1">No Photo? No Problem!</h3>
+                <p class="text-muted small mb-2">Add your ingredients manually instead.</p>
+                <button class="btn btn-outline-primary btn-sm" id="uploadManualEntryBtn" type="button">Enter Ingredients Manually</button>
+              </div>
+            </div>
+            <div class="text-center mt-3">
+              <button class="btn btn-link btn-sm" id="backToWelcomeBtn" type="button">
+                <i class="bi bi-arrow-left me-1"></i>Back to Home
+              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================== STEP 2: RECOGNIZE ===================== -->
-    <section class="panel d-none" id="panel-2">
+    <!-- ===================== STEP 2: AI GENERATING (dedicated loading view) ===================== -->
+    <section class="panel d-none kitchen-page" id="panel-2">
       <div class="row justify-content-center">
-        <div class="col-12 col-lg-8">
-          <div class="card app-card p-4 p-md-5 text-center">
-            <h2 class="panel-title"><i class="bi bi-magic me-2 accent"></i>AI Ingredient Recognition</h2>
-
+        <div class="col-12 col-lg-7">
+          <div class="card app-card p-4 p-md-5 text-center loading-page-card">
+            <div class="mascot-wrap">
+              <img src="assets/hotpot-loading.svg"
+                   alt="Hand-drawn illustration of a steaming Japanese hot pot with vegetables, a small bowl, and chopsticks"
+                   class="loading-hotpot mascot-bob">
+            </div>
             <div id="recognizeLoading">
-              <div class="loading-ring mx-auto my-4"></div>
-              <p class="fw-semibold">Detecting ingredients from your photos…</p>
-              <p class="text-muted small">This can take a few seconds.</p>
+              <h2 class="panel-title" id="loadingTitle">Preparing Your Recipe</h2>
+              <p class="fw-semibold loading-message mt-2" id="recognizeMessage">Checking your ingredients…</p>
+              <div class="loading-ring mx-auto mt-3"></div>
             </div>
 
             <div id="recognizeFallback" class="d-none">
               <div class="fallback-icon mx-auto my-3"><i class="bi bi-magic"></i></div>
               <h3 class="h5 fw-bold">Automatic recognition is currently unavailable</h3>
-              <p class="text-muted">The AI recognition service is not ready yet
-                (the backend returned HTTP 501). You can retry, or enter your ingredients yourself.</p>
+              <p class="text-muted">The AI recognition service is not ready yet. You can retry, or enter
+                your ingredients yourself.</p>
               <div class="d-grid d-sm-flex gap-3 justify-content-sm-center mt-4">
                 <button class="btn btn-primary" id="retryRecognizeBtn" type="button">
                   <i class="bi bi-arrow-clockwise me-2"></i>Retry Recognition
@@ -210,18 +216,28 @@
     </section>
 
     <!-- ===================== STEP 3: INGREDIENTS ===================== -->
-    <section class="panel d-none" id="panel-3">
+    <section class="panel d-none kitchen-page" id="panel-3">
       <div class="row justify-content-center">
         <div class="col-12 col-lg-9">
           <div class="card app-card p-4 p-md-5">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-              <h2 class="panel-title mb-0"><i class="bi bi-basket me-2 accent"></i>Your Ingredients</h2>
+              <h2 class="panel-title mb-0">Your Ingredients</h2>
               <span class="badge mode-badge" id="modeBadge">Recognition Mode</span>
             </div>
             <p class="text-muted mt-2" id="ingredientsSubtitle">Detected from your photos — add, edit, or remove anything we got wrong.</p>
 
             <div class="chips-box" id="chipsBox">
-              <div class="chips-container" id="chipsContainer"><!-- chips injected by ui.js --></div>
+              <!-- Open refrigerator interior: empty shelves when no ingredients,
+                   user's actual ingredient icons once added. -->
+              <div class="fridge-interior" id="fridgeInterior" aria-label="Your ingredient shelf">
+                <div class="fridge-shelf-row" data-shelf="0"></div>
+                <div class="fridge-shelf-row" data-shelf="1"></div>
+                <div class="fridge-shelf-row" data-shelf="2"></div>
+              </div>
+              <div id="fridgeEmptyState" class="fridge-empty text-center">
+                <h3 class="h6 fw-bold mb-1">Your Fridge Is Waiting!</h3>
+                <p class="text-muted small mb-0">Add your ingredients and let's make something delicious.</p>
+              </div>
               <p class="text-muted small d-none mb-0" id="chipsEmptyMsg">No ingredients yet — add one below.</p>
             </div>
 
@@ -242,7 +258,7 @@
               <!-- Manual mode primary action -->
               <button class="btn btn-primary btn-lg d-none" id="generateFromListBtn" type="button">
                 <span class="spinner-border spinner-border-sm d-none me-2" id="genListSpinner"></span>
-                <i class="bi bi-egg-fried me-2 gen-btn-icon"></i>Generate Recipes
+                <i class="bi bi-egg-fried me-2 gen-btn-icon"></i>Generate My Recipe
               </button>
               <!-- Recognition mode primary action -->
               <button class="btn btn-primary btn-lg" id="confirmBtn" type="button">
@@ -256,11 +272,11 @@
     </section>
 
     <!-- ===================== STEP 4: CONFIRMATION ===================== -->
-    <section class="panel d-none" id="panel-4">
+    <section class="panel d-none kitchen-page" id="panel-4">
       <div class="row justify-content-center">
         <div class="col-12 col-lg-8">
           <div class="card app-card p-4 p-md-5">
-            <h2 class="panel-title"><i class="bi bi-check2-circle me-2 success"></i>Ingredients Confirmed</h2>
+            <h2 class="panel-title">Ingredients Confirmed</h2>
             <p class="text-muted">Your final ingredient list is locked in. Ready to cook?</p>
 
             <div class="confirmed-box" id="confirmedChips"><!-- read-only chips injected by ui.js --></div>
@@ -268,7 +284,7 @@
             <div class="d-grid d-sm-flex gap-3 mt-4 justify-content-sm-center">
               <button class="btn btn-primary btn-lg" id="generateBtn" type="button">
                 <span class="spinner-border spinner-border-sm d-none me-2" id="genSpinner"></span>
-                <i class="bi bi-egg-fried me-2 gen-btn-icon"></i>Generate Recipes
+                <i class="bi bi-egg-fried me-2 gen-btn-icon"></i>Generate My Recipe
               </button>
               <button class="btn btn-outline-primary" id="editIngredientsBtn" type="button">
                 <i class="bi bi-pencil me-2"></i>Edit Ingredients
@@ -280,21 +296,32 @@
       </div>
     </section>
 
-    <!-- ===================== STEP 5: RECIPE RESULTS ===================== -->
-    <section class="panel d-none" id="panel-5">
+    <!-- ===================== STEP 5: RECIPE RESULT ===================== -->
+    <section class="panel d-none kitchen-page" id="panel-5">
       <div id="recipeLoading" class="text-center py-5">
-        <div class="loading-ring mx-auto my-4"></div>
-        <p class="fw-semibold">Whisking up a recipe for you…</p>
+        <div class="mascot-wrap">
+          <img src="assets/hotpot-loading.svg"
+               alt="Hand-drawn illustration of a steaming Japanese hot pot"
+               class="loading-hotpot mascot-bob">
+        </div>
+        <h2 class="panel-title">Preparing Your Recipe</h2>
+        <p class="fw-semibold loading-message mt-2" id="recipeLoadingMessage">Finding something delicious…</p>
+        <div class="loading-ring mx-auto mt-3"></div>
       </div>
 
       <div id="recipeResults" class="d-none">
-        <!-- Recipe header card -->
-        <div class="card app-card recipe-hero mb-4">
+        <!-- Recipe hero: editorial menu-card presentation -->
+        <div class="card app-card mb-4 overflow-hidden">
+          <div class="recipe-hero-img-wrap">
+            <img src="assets/recipe-art.svg" alt="" class="recipe-hero-img" id="recipeHeroImg" aria-hidden="true">
+          </div>
           <div class="card-body p-4 p-md-5 text-center">
             <div class="recipe-decor mb-3" aria-hidden="true"><i class="bi bi-egg-fried"></i></div>
-            <p class="text-uppercase small tracking-wide text-muted mb-2">AI Generated Recipe</p>
             <h2 class="recipe-name" id="recipeName"></h2>
-            <p class="text-muted mt-2 mb-0" id="recipeMeta"></p>
+            <p class="recipe-facts mt-3 mb-0">
+              <span id="recipeMeta"></span>
+              <span id="recipeTime" class="d-none"><i class="bi bi-clock me-1"></i><span id="recipeTimeValue"></span></span>
+            </p>
           </div>
         </div>
 
@@ -303,7 +330,8 @@
           <div class="col-12 col-md-6">
             <div class="card app-card h-100">
               <div class="card-body p-4">
-                <h3 class="h5 fw-bold mb-3"><i class="bi bi-list-check me-2 accent"></i>Required Ingredients</h3>
+                <h3 class="h5 fw-bold mb-3"><i class="bi bi-list-check me-2 accent"></i>Ingredients</h3>
+                <p class="text-muted small mb-3">What this recipe needs — you have the checked items.</p>
                 <ul class="ingredient-list" id="requiredList"></ul>
               </div>
             </div>
@@ -312,19 +340,22 @@
           <div class="col-12 col-md-6">
             <div class="card app-card h-100">
               <div class="card-body p-4">
-                <h3 class="h5 fw-bold mb-3"><i class="bi bi-basket2 me-2 missing"></i>Missing Ingredients</h3>
-                <p class="text-muted small mb-3">Things you may need to buy:</p>
+                <h3 class="h5 fw-bold mb-3"><i class="bi bi-basket2 me-2 missing"></i>You May Need to Buy</h3>
+                <p class="text-muted small mb-3">Things missing from your kitchen:</p>
                 <ul class="ingredient-list" id="missingList"></ul>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Instructions -->
+        <!-- Instructions preview -->
         <div class="card app-card mb-4">
           <div class="card-body p-4 p-md-5">
-            <h3 class="h5 fw-bold mb-3"><i class="bi bi-journal-text me-2 accent"></i>Instructions</h3>
-            <div class="instructions" id="instructionsBlock"></div>
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-journal-text me-2 accent"></i>How It's Made</h3>
+            <p class="text-muted small mb-3">A quick look at the process — the full step-by-step cooking
+              guide opens after you choose this recipe.</p>
+            <ol class="instructions instruction-preview" id="instructionsPreview"></ol>
+            <p class="text-muted small mb-0" id="previewMoreNote"></p>
           </div>
         </div>
 
@@ -342,80 +373,186 @@
           </div>
         </div>
 
-        <!-- Save dish (guest localStorage or account) -->
+        <!-- Two clear choices -->
         <div class="card app-card mb-4">
-          <div class="card-body p-4">
-            <h3 class="h5 fw-bold mb-1"><i class="bi bi-bookmark-heart me-2 accent"></i>Save this dish</h3>
-            <p class="text-muted small mb-3">
-              Cooked it? Add a photo of your finished dish and keep it in
-              <strong>My Dishes</strong>
-              (<span class="badge mode-badge" id="dishModeBadgeInline">Saved on This Device (Guest)</span>).
-            </p>
-            <div class="row g-3 align-items-center">
-              <div class="col-12 col-md-auto">
-                <input type="file" id="dishPhotoInput" class="form-control" accept=".png,.jpg,.jpeg,.webp">
+          <div class="card-body p-4 p-md-5">
+            <div class="row g-4 align-items-stretch">
+              <div class="col-12 col-md-6 text-center d-flex flex-column justify-content-center">
+                <p class="text-muted small mb-2">Not quite right?</p>
+                <button class="btn btn-outline-primary btn-lg" id="regenerateBtn" type="button">
+                  <span class="spinner-border spinner-border-sm d-none me-2" id="regenSpinner"></span>
+                  <i class="bi bi-arrow-repeat me-2 regen-btn-icon"></i>Try Another Recipe
+                </button>
               </div>
-              <div class="col-12 col-md-auto">
-                <button class="btn btn-sage" id="saveDishBtn" type="button">
-                  <span class="spinner-border spinner-border-sm d-none me-2" id="saveDishSpinner"></span>
-                  <i class="bi bi-cloud-arrow-up me-2"></i>Save to My Dishes
+              <div class="col-12 col-md-6 text-center d-flex flex-column justify-content-center">
+                <p class="text-muted small mb-2">Looks delicious?</p>
+                <button class="btn btn-primary btn-lg" id="chooseRecipeBtn" type="button">
+                  <i class="bi bi-fire me-2"></i>Choose This Recipe
                 </button>
               </div>
             </div>
-            <p class="text-muted small mb-0 mt-2" id="guestHint">
-              <i class="bi bi-info-circle me-1"></i>Guest dishes are stored in this browser only.
-              <a href="#" id="guestSignInLink">Sign in</a> to sync them to your account.
-            </p>
           </div>
         </div>
 
         <div class="d-grid d-sm-flex gap-3 justify-content-sm-center">
-          <button class="btn btn-primary btn-lg" id="cookAnotherBtn" type="button">
-            <i class="bi bi-arrow-repeat me-2"></i>Cook Another Dish
-          </button>
-          <button class="btn btn-sage btn-lg" id="regenerateBtn" type="button">
-            <span class="spinner-border spinner-border-sm d-none me-2" id="regenSpinner"></span>
-            <i class="bi bi-shuffle me-2 regen-btn-icon"></i>Try Another Recipe
-          </button>
-          <button class="btn btn-outline-primary" id="backToIngredientsBtn" type="button">
-            <i class="bi bi-pencil me-2"></i>Edit Ingredients
+          <button class="btn btn-link" id="cookAnotherBtn" type="button">Start Over</button>
+          <button class="btn btn-link" id="backToIngredientsBtn" type="button">
+            <i class="bi bi-pencil me-1"></i>Edit Ingredients
           </button>
         </div>
       </div>
     </section>
 
-  </main>
+    <!-- ===================== VIEW 7: COOKING MODE ===================== -->
+    <section class="panel d-none kitchen-page" id="panel-7">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+          <div class="card app-card p-4 p-md-5">
+            <h2 class="panel-title text-center" id="cookingTitle"></h2>
+            <p class="recipe-facts mt-2 mb-0">
+              <span id="cookingTime" class="d-none"><i class="bi bi-clock me-1"></i><span id="cookingTimeValue"></span></span>
+              <span id="cookingProgressLabel">Step 1 of 1</span>
+            </p>
+            <div class="cook-progress mt-3 mb-4" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cookProgressBar">
+              <div class="cook-progress-bar" style="width: 0%" id="cookProgressBarFill"></div>
+            </div>
 
-  <!-- ===================== STEP 6: MY DISHES TAB ===================== -->
-  <section class="panel d-none" id="panel-6">
+            <!-- Ingredients checklist -->
+            <h3 class="h6 fw-bold mb-2"><i class="bi bi-list-check me-2 accent"></i>Ingredients</h3>
+            <p class="text-muted small mb-2">Tick each one off as you prepare it.</p>
+            <div class="d-flex flex-column gap-2 mb-4" id="cookingChecklist"></div>
+
+            <!-- One step at a time -->
+            <hr class="section-rule">
+            <p class="step-kicker mb-1" id="cookStepKicker">STEP 1 OF 1</p>
+            <div class="cook-step-text" id="cookStepText"></div>
+
+            <div class="d-grid d-sm-flex gap-3 mt-4 justify-content-sm-between">
+              <button class="btn btn-outline-primary" id="prevStepBtn" type="button" disabled>
+                <i class="bi bi-arrow-left me-2"></i>Previous Step
+              </button>
+              <button class="btn btn-primary" id="nextStepBtn" type="button">
+                <i class="bi bi-arrow-right me-2"></i>Next Step
+              </button>
+            </div>
+            <div class="text-center mt-3">
+              <button class="btn btn-link btn-sm" id="exitCookingBtn" type="button">Back to Recipe</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 8: COOKING COMPLETED ===================== -->
+    <section class="panel d-none kitchen-page" id="panel-8">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+          <div class="card app-card p-4 p-md-5 text-center">
+            <svg class="completion-mascot mx-auto mt-2" viewBox="0 0 150 120" role="img" aria-label="A cheerful bowl of food with a small flag">
+              <ellipse cx="75" cy="102" rx="52" ry="10" fill="#EEE6D8"/>
+              <path d="M35 62 q0 34 40 34 q40 0 40 -34 z" fill="#A88968"/>
+              <path d="M35 62 q0 10 12 10 q-8 8 4 12 q-2 8 10 8 h28 q12 0 10 -8 q12 -4 4 -12 q12 -2 12 -10 z" fill="#F7F3EA"/>
+              <circle cx="62" cy="58" r="4" fill="#89947B"/>
+              <circle cx="78" cy="54" r="4" fill="#89947B"/>
+              <circle cx="90" cy="60" r="4" fill="#89947B"/>
+              <line x1="105" y1="30" x2="105" y2="62" stroke="#49392E" stroke-width="3"/>
+              <path d="M105 30 l20 6 -20 6 z" fill="#89947B"/>
+            </svg>
+            <h2 class="panel-title mt-3">Well Done, Chef!</h2>
+            <p class="page-subtitle mx-auto mt-2">You made something delicious. Capture your creation!</p>
+
+            <div id="completionPhotoWrap" class="d-none my-4">
+              <div class="dish-photo-frame">
+                <img id="completedDishImg" alt="Photo of your completed dish">
+              </div>
+              <button class="btn btn-link btn-sm mt-2" id="replaceDishPhotoBtn" type="button">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Replace Photo
+              </button>
+            </div>
+
+            <div class="d-grid d-sm-flex gap-3 justify-content-sm-center mt-4" id="completionActions">
+              <button class="btn btn-primary btn-lg" id="completionCameraBtn" type="button">
+                <i class="bi bi-camera me-2"></i>Add Your Dish Photo
+              </button>
+              <button class="btn btn-outline-primary btn-lg" id="completionGalleryBtn" type="button">
+                <i class="bi bi-images me-2"></i>Upload from Gallery
+              </button>
+            </div>
+            <input type="file" id="completedPhotoInput" class="d-none" accept=".png,.jpg,.jpeg,.webp">
+            <div id="completionCameraSection" class="d-none mt-4">
+              <div class="ratio ratio-4x3 camera-frame">
+                <video id="completionVideo" autoplay playsinline muted></video>
+              </div>
+              <div class="text-center mt-3 d-flex gap-3 justify-content-center flex-wrap">
+                <button class="btn btn-primary" id="completionCaptureBtn" type="button">
+                  <i class="bi bi-camera-fill me-2"></i>Capture
+                </button>
+                <button class="btn btn-outline-primary" id="completionCloseCameraBtn" type="button">
+                  <i class="bi bi-x-lg me-2"></i>Close Camera
+                </button>
+              </div>
+            </div>
+
+            <hr class="section-rule">
+
+            <div class="d-grid">
+              <button class="btn btn-primary btn-lg" id="saveCompletedDishBtn" type="button" disabled>
+                <span class="spinner-border spinner-border-sm d-none me-2" id="saveCompletedSpinner"></span>
+                <i class="bi bi-bookmark-heart me-2"></i>Save to My Dishes
+              </button>
+              <p class="text-muted small mb-0 mt-2" id="completionSaveHint">
+                <i class="bi bi-info-circle me-1"></i>Add a photo first, then save it to your cooking journal
+                (<span class="badge mode-badge" id="dishModeBadgeInline">Saved on This Device (Guest)</span>).
+                <a href="#" id="guestSignInLink">Sign in</a> to sync across devices.
+              </p>
+            </div>
+
+            <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+              <button class="btn btn-outline-primary" id="viewJournalBtn" type="button" disabled>
+                <i class="bi bi-journal-bookmark me-2"></i>My Cooking Journal
+              </button>
+              <button class="btn btn-link" id="maybeLaterBtn" type="button">Maybe Later</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MY COOKING JOURNAL (panel 6) ===================== -->
+    <section class="panel d-none kitchen-page" id="panel-6">
     <div class="row justify-content-center">
       <div class="col-12 col-lg-10">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <h2 class="panel-title mb-0"><i class="bi bi-journal-bookmark me-2 accent"></i>My Dishes</h2>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="panel-title mb-0">My Cooking Journal</h2>
           <span class="badge mode-badge" id="dishModeBadge">Saved on This Device (Guest)</span>
         </div>
-        <p class="text-muted">
+        <p class="page-subtitle mb-3">A collection of dishes you've made and memories you've created.</p>
+        <p class="text-muted small">
           <span id="guestHint">Dishes are saved in this browser (Guest mode). <a href="#" id="guestSignInLink2">Sign in</a> to sync them to your account and access them from any device.</span>
           <span id="syncControls" class="d-inline-flex gap-3">
             <a href="#" id="syncNowBtn" class="d-none"><i class="bi bi-cloud-arrow-down me-1"></i>Refresh from Account</a>
             <a href="#" id="logoutBtn" class="d-none text-danger"><i class="bi bi-box-arrow-right me-1"></i>Sign Out</a>
           </span>
         </p>
-        <div class="row g-3" id="dishGrid"><!-- dish cards injected by ui.js --></div>
-        <div class="card app-card p-4 text-center d-none" id="dishesEmptyMsg">
-          <div class="fallback-icon mx-auto mb-2"><i class="bi bi-journal-x"></i></div>
-          <h3 class="h5 fw-bold">No saved dishes yet</h3>
-          <p class="text-muted mb-0">Generate a recipe, cook it, then press
-            "Save to My Dishes" to keep it here.</p>
+        <div class="row g-4" id="dishGrid"><!-- dish cards injected by ui.js --></div>
+        <div class="card app-card p-5 text-center d-none" id="dishesEmptyMsg">
+          <div class="fallback-icon mx-auto mb-3"><i class="bi bi-journal-x"></i></div>
+          <h3 class="h5 fw-bold">Your cooking journal is waiting for its first dish!</h3>
+          <p class="text-muted mb-3">Generate a recipe, cook it, then save a photo of your creation.</p>
+          <button class="btn btn-primary" id="startCookingBtn" type="button">
+            <i class="bi bi-egg-fried me-2"></i>Start Cooking
+          </button>
         </div>
         <div class="text-center mt-4">
-          <button class="btn btn-primary" id="backToCookingBtn" type="button">
-            <i class="bi bi-arrow-left me-1"></i>Back to Cooking
+          <button class="btn btn-outline-primary" id="backToCookingBtn" type="button">
+            <i class="bi bi-arrow-left me-1"></i>Back
           </button>
         </div>
       </div>
     </div>
   </section>
+
+  </main>
 
   <!-- ===================== Auth modal ===================== -->
   <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
@@ -442,8 +579,13 @@
             <button class="btn btn-primary" type="submit" id="authSubmitBtn">Sign In</button>
           </form>
           <div class="text-center mt-3">
-            <button class="btn btn-link btn-sm p-0" id="showRegisterBtn" type="button">No account yet? Register</button>
-            <button class="btn btn-link btn-sm p-0 d-none" id="showLoginBtn" type="button">Already have an account? Sign in</button>
+            <button class="btn btn-link btn-sm p-0" id="showRegisterBtn" type="button">No account yet? Create Account</button>
+            <button class="btn btn-link btn-sm p-0 d-none" id="showLoginBtn" type="button">Already have an account? Sign In</button>
+          </div>
+          <div class="text-center mt-2">
+            <button class="btn btn-link btn-sm" id="authBackToHomeBtn" type="button">
+              <i class="bi bi-arrow-left me-1"></i>Back to Home
+            </button>
           </div>
         </div>
       </div>
@@ -459,7 +601,10 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body pt-0">
-          <h6 class="fw-bold mb-2"><i class="bi bi-list-check me-1 accent"></i>Required Ingredients</h6>
+          <div id="dishDetailPhotoWrap" class="dish-photo-frame d-none mb-3">
+            <img id="dishDetailPhoto" alt="Photo of the saved dish">
+          </div>
+          <h6 class="fw-bold mb-2"><i class="bi bi-list-check me-1 accent"></i>Ingredients</h6>
           <div id="dishDetailIngredients" class="mb-3 d-flex flex-wrap gap-1"></div>
           <h6 class="fw-bold mb-2"><i class="bi bi-journal-text me-1 accent"></i>Instructions</h6>
           <div class="instructions" id="dishDetailInstructions"></div>
@@ -471,13 +616,14 @@
   <!-- ===================== Footer ===================== -->
   <footer class="app-footer text-center">
     <img src="assets/logo.svg" alt="" width="26" height="26" class="mb-1">
-    <p class="mb-0">COOK_Wan · Cook what you have. 🍳</p>
-    <p class="mb-0 small text-muted">Built with Bootstrap 5 · Powered by the COOK_Wan Flask backend</p>
+    <p class="mb-0">COOK_Wan · Make Every Dish Your Own.</p>
+    <p class="mb-0 small text-muted">Cook what you have, with a little help from AI.</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/api.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/cooking.js" defer></script>
   <script src="js/my-dishes.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

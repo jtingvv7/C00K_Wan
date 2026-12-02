@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" role="img" aria-label="Hand-drawn illustration of a steaming Japanese hot pot with vegetables, beside a small bowl and chopsticks on a wooden table">
+  <defs>
+    <linearGradient id="hp-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7F3EA"/>
+      <stop offset="1" stop-color="#EFE6D6"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="420" rx="14" fill="url(#hp-bg)"/>
+  <g stroke="#A88968" stroke-width="2" fill="none" opacity="0.3">
+    <path d="M16 404 h448 M16 16 h448"/>
+  </g>
+
+  <!-- steam (animated via CSS class mascot-steam when embedded inline) -->
+  <g stroke="#A88968" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M198 130 q8 -18 0 -34 q-7 -14 3 -28"/>
+    <path d="M244 124 q8 -18 0 -34 q-7 -14 3 -28"/>
+    <path d="M290 130 q8 -18 0 -34 q-7 -14 3 -28"/>
+  </g>
+
+  <!-- donabe hot pot -->
+  <g>
+    <!-- lid, slightly ajar -->
+    <path d="M172 208 q28 -18 68 -18 q40 0 68 18" stroke="#49392E" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="240" cy="178" r="10" fill="#49392E"/>
+    <!-- pot body -->
+    <path d="M158 232 q4 -22 20 -26 h124 q16 4 20 26 q4 46 -34 62 h-96 q-38 -16 -34 -62 z" fill="#A88968" stroke="#49392E" stroke-width="5" stroke-linejoin="round"/>
+    <!-- broth visible at rim -->
+    <ellipse cx="240" cy="212" rx="70" ry="13" fill="#EEE6D8" stroke="#49392E" stroke-width="4.5"/>
+    <!-- ingredients in the pot -->
+    <circle cx="210" cy="210" r="10" fill="#89947B" stroke="#49392E" stroke-width="3.5"/>
+    <circle cx="244" cy="206" r="9" fill="#FFFFFF" stroke="#49392E" stroke-width="3.5"/>
+    <circle cx="272" cy="212" r="9" fill="#a85a4a" stroke="#49392E" stroke-width="3.5"/>
+    <path d="M228 200 q10 -10 22 0" stroke="#49392E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <!-- handles -->
+    <path d="M152 244 q-18 4 -14 18 M328 244 q18 4 14 18" stroke="#49392E" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- base shadow -->
+    <ellipse cx="240" cy="300" rx="82" ry="10" fill="#D8C3A5" opacity="0.7"/>
+  </g>
+
+  <!-- wooden table line -->
+  <path d="M96 312 h288" stroke="#49392E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M110 326 h150 M290 326 h90" stroke="#A88968" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- small bowl -->
+  <g>
+    <path d="M118 356 q0 22 30 22 q30 0 30 -22 z" fill="#FFFFFF" stroke="#49392E" stroke-width="4.5" stroke-linejoin="round"/>
+    <ellipse cx="148" cy="356" rx="30" ry="6.5" fill="#EEE6D8" stroke="#49392E" stroke-width="3.5"/>
+    <ellipse cx="148" cy="386" rx="34" ry="5" fill="#D8C3A5" opacity="0.8"/>
+  </g>
+
+  <!-- chopsticks -->
+  <g>
+    <line x1="300" y1="330" x2="380" y2="386" stroke="#49392E" stroke-width="5" stroke-linecap="round"/>
+    <line x1="318" y1="322" x2="398" y2="378" stroke="#49392E" stroke-width="5" stroke-linecap="round"/>
+    <!-- chopstick rest -->
+    <ellipse cx="356" cy="390" rx="18" ry="5" fill="#A88968" stroke="#49392E" stroke-width="3.5"/>
+  </g>
+
+  <!-- scattered scallions -->
+  <g stroke="#49392E" stroke-width="3.5" fill="#89947B" stroke-linejoin="round">
+    <path d="M186 388 q10 -4 20 2 q-10 6 -20 -2 z"/>
+    <path d="M212 396 q8 -6 18 0 q-8 6 -18 0 z"/>
+  </g>
+</svg>

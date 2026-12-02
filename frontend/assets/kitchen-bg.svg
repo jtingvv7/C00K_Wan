@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" aria-hidden="true">
+  <!-- Subtle hand-drawn Japanese kitchen line art, warm brown outlines on ivory.
+       Low-contrast by design: used as a page background sketch. -->
+  <rect width="600" height="400" fill="#F7F3EA"/>
+
+  <!-- shelf with jars (top left) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.5">
+    <line x1="40" y1="90" x2="200" y2="90"/>
+    <rect x="60" y="58" width="26" height="28" rx="4"/>
+    <rect x="100" y="52" width="22" height="34" rx="11"/>
+    <path d="M140 82 v-24 M152 82 v-30 M164 82 v-20"/>
+  </g>
+
+  <!-- hanging utensils (top right) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.5">
+    <line x1="420" y1="30" x2="560" y2="30"/>
+    <line x1="445" y1="30" x2="445" y2="70"/>
+    <path d="M437 70 h16 l-3 26 h-10 z"/>
+    <line x1="485" y1="30" x2="485" y2="62"/>
+    <path d="M475 62 q10 -8 20 0 l-4 22 q-6 4 -12 0 z"/>
+    <line x1="525" y1="30" x2="525" y2="66"/>
+    <path d="M517 66 q8 10 16 0"/>
+  </g>
+
+  <!-- pendant light (center top) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.45">
+    <line x1="300" y1="0" x2="300" y2="52"/>
+    <path d="M278 74 q22 -30 44 0 z"/>
+  </g>
+
+  <!-- window (mid left) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.4">
+    <rect x="60" y="150" width="110" height="90" rx="6"/>
+    <line x1="115" y1="152" x2="115" y2="238"/>
+    <line x1="62" y1="195" x2="168" y2="195"/>
+  </g>
+
+  <!-- potted plant (mid right) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.5">
+    <path d="M500 190 v-36 M500 176 q-16 -8 -20 -26 M500 176 q16 -8 20 -26"/>
+    <circle cx="480" cy="146" r="5"/>
+    <circle cx="520" cy="146" r="5"/>
+    <path d="M486 190 h28 l-4 20 h-20 z"/>
+  </g>
+
+  <!-- vegetables (center) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.45">
+    <circle cx="270" cy="180" r="14"/>
+    <path d="M264 168 q6 -8 12 0"/>
+    <ellipse cx="320" cy="184" rx="16" ry="11"/>
+    <path d="M308 178 q12 -10 24 0"/>
+  </g>
+
+  <!-- counter with cabinets (bottom) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.5">
+    <line x1="30" y1="250" x2="570" y2="250"/>
+    <rect x="60" y="250" width="180" height="110" rx="6"/>
+    <line x1="150" y1="250" x2="150" y2="360"/>
+    <circle cx="105" cy="305" r="5"/>
+    <circle cx="195" cy="305" r="5"/>
+    <rect x="280" y="250" width="140" height="110" rx="6"/>
+    <circle cx="350" cy="305" r="5"/>
+    <rect x="450" y="250" width="110" height="110" rx="6"/>
+    <line x1="505" y1="250" x2="505" y2="360"/>
+    <circle cx="478" cy="305" r="5"/>
+    <circle cx="532" cy="305" r="5"/>
+  </g>
+
+  <!-- pot on the counter (bottom center) -->
+  <g stroke="#A88968" stroke-width="3" fill="none" opacity="0.5">
+    <path d="M240 244 q0 -14 10 -18 h40 q10 4 10 18 z"/>
+    <path d="M236 232 q-10 2 -8 10 M284 232 q10 2 8 10"/>
+    <path d="M258 212 q6 -12 0 -22 M276 212 q6 -12 0 -22"/>
+  </g>
+</svg>
