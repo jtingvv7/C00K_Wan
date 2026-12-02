@@ -323,61 +323,36 @@ async function onDeleteDish(id) {
   ui.showToast("Dish removed.", "info", 2500);
 }
 
-/* ---------- Save dish from the recipe result (Step 5) ---------- */
+/* ---------- Save dish (used by the Cooking Completed view) ---------- */
 
-async function saveCurrentDish(fileInputId) {
-  if (dishState.pendingSaved) return; // guard double clicks
-  const recipe = appState.recipes && appState.recipes.recipe;
-  if (!recipe) {
-    ui.showToast("Generate a recipe first.", "error");
-    return;
-  }
-
-  const input = document.getElementById(fileInputId);
-  let photo = null;
-  const file = input.files && input.files[0];
-  if (file) {
-    try {
-      photo = await compressImageFile(file);
-    } catch (err) {
-      ui.showToast(err.message, "error");
-      return;
-    }
-  }
-
-  const dish = {
-    name: recipe.name,
-    instructions: recipe.instructions,
-    required_ingredients: recipe.required_ingredients || [],
-    photo,
-  };
-
-  const btn = document.getElementById("saveDishBtn");
-  btn.disabled = true;
-  document.getElementById("saveDishSpinner").classList.remove("d-none");
+/**
+ * Persist a dish ({name, instructions, required_ingredients, photo}) to the
+ * account when signed in, otherwise to guest localStorage. Shows toasts and
+ * refreshes the journal. Returns true only on real success.
+ */
+async function saveDish(dish) {
+  if (dishState.pendingSaved) return false; // guard double clicks
   dishState.pendingSaved = true;
 
   let ok;
   if (isSignedIn()) {
     const result = await apiSaveDish(dishState.token, dish);
     ok = result.ok;
-    if (!ok) ui.showToast((result.data && result.data.error) || "Save failed.", "error");
+    if (!ok) ui.showToast((result.data && result.data.error) || "We couldn't save your dish. Please try again.", "error");
   } else {
     ok = addGuestDish(dish);
   }
 
   dishState.pendingSaved = false;
-  btn.disabled = false;
-  document.getElementById("saveDishSpinner").classList.add("d-none");
 
   if (ok) {
-    input.value = ""; // consumed
-    await refreshDishes();
     ui.showToast(
       isSignedIn()
-        ? "Dish saved to your account."
-        : "Dish saved on this device (Guest mode). Sign in to sync across devices.",
+        ? "Your dish has been saved!"
+        : "Your dish has been saved! (Guest mode — sign in to sync across devices.)",
       "success"
     );
+    await refreshDishes();
   }
+  return ok;
 }

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" role="img" aria-label="Hand-drawn illustration of a cosy Japanese home kitchen with wooden cabinets, a pendant light, a steaming pot on the stove, and small plants">
+  <defs>
+    <linearGradient id="kh-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7F3EA"/>
+      <stop offset="1" stop-color="#EEE6D8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- wall -->
+  <rect width="720" height="520" rx="14" fill="url(#kh-wall)"/>
+  <g stroke="#A88968" stroke-width="2.5" fill="none" opacity="0.35">
+    <path d="M18 16 h684 M18 504 h684"/>
+  </g>
+
+  <!-- window with sunlight -->
+  <g>
+    <rect x="450" y="52" width="210" height="160" rx="10" fill="#FFFFFF" stroke="#A88968" stroke-width="5"/>
+    <line x1="555" y1="56" x2="555" y2="208" stroke="#A88968" stroke-width="4"/>
+    <line x1="454" y1="132" x2="656" y2="132" stroke="#A88968" stroke-width="4"/>
+    <circle cx="505" cy="96" r="20" fill="#D8C3A5" opacity="0.8"/>
+    <path d="M470 190 q30 -26 60 0 q30 -26 60 0" stroke="#89947B" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- pendant light -->
+  <g>
+    <line x1="250" y1="0" x2="250" y2="64" stroke="#49392E" stroke-width="4"/>
+    <path d="M214 96 q36 -46 72 0 z" fill="#A88968" stroke="#49392E" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="250" cy="104" r="9" fill="#D8C3A5" stroke="#49392E" stroke-width="3"/>
+    <path d="M232 118 q18 22 36 0" stroke="#D8C3A5" stroke-width="3" fill="none" opacity="0.7"/>
+  </g>
+
+  <!-- shelves -->
+  <g>
+    <rect x="60" y="120" width="180" height="10" rx="4" fill="#A88968" stroke="#49392E" stroke-width="3"/>
+    <!-- jars -->
+    <rect x="78" y="82" width="30" height="36" rx="5" fill="#FFFFFF" stroke="#49392E" stroke-width="3.5"/>
+    <rect x="120" y="76" width="26" height="42" rx="13" fill="#89947B" stroke="#49392E" stroke-width="3.5"/>
+    <rect x="158" y="86" width="34" height="32" rx="5" fill="#D8C3A5" stroke="#49392E" stroke-width="3.5"/>
+    <!-- utensil crock on lower shelf -->
+    <rect x="60" y="220" width="180" height="10" rx="4" fill="#A88968" stroke="#49392E" stroke-width="3"/>
+    <path d="M96 190 v-26 M112 190 v-32 M128 190 v-22" stroke="#49392E" stroke-width="4" stroke-linecap="round"/>
+    <path d="M86 190 h56 l-6 28 h-44 z" fill="#D8C3A5" stroke="#49392E" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M168 190 q0 -30 0 -30 M168 190 q-16 -8 -22 -22" stroke="#49392E" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M160 190 h40 l-5 24 h-30 z" fill="#FFFFFF" stroke="#49392E" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- counter -->
+  <rect x="40" y="356" width="640" height="22" rx="8" fill="#D8C3A5" stroke="#49392E" stroke-width="4"/>
+  <rect x="56" y="378" width="608" height="118" rx="8" fill="#A88968" stroke="#49392E" stroke-width="4"/>
+  <g stroke="#8f7355" stroke-width="3" opacity="0.55">
+    <line x1="120" y1="384" x2="120" y2="490"/>
+    <line x1="260" y1="384" x2="260" y2="490"/>
+    <line x1="400" y1="384" x2="400" y2="490"/>
+    <line x1="540" y1="384" x2="540" y2="490"/>
+  </g>
+
+  <!-- stove + hot pot -->
+  <g>
+    <rect x="330" y="316" width="180" height="40" rx="8" fill="#FFFFFF" stroke="#49392E" stroke-width="4"/>
+    <circle cx="360" cy="336" r="7" fill="#49392E"/>
+    <circle cx="395" cy="336" r="7" fill="#49392E"/>
+    <circle cx="430" cy="336" r="7" fill="#49392E"/>
+    <circle cx="465" cy="336" r="7" fill="#49392E"/>
+    <!-- donabe pot -->
+    <path d="M356 316 q0 -18 12 -24 h64 q12 6 12 24 z" fill="#A88968" stroke="#49392E" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="400" cy="290" rx="46" ry="9" fill="#C9B190" stroke="#49392E" stroke-width="4"/>
+    <!-- lid knob -->
+    <circle cx="400" cy="274" r="8" fill="#49392E"/>
+    <path d="M372 262 q28 -14 56 0" stroke="#49392E" stroke-width="4" fill="none"/>
+    <!-- steam -->
+    <g stroke="#A88968" stroke-width="5" stroke-linecap="round" fill="none" class="kh-steam">
+      <path d="M374 246 q7 -14 0 -26 q-6 -10 2 -20"/>
+      <path d="M402 244 q7 -14 0 -26 q-6 -10 2 -20"/>
+      <path d="M430 246 q7 -14 0 -26 q-6 -10 2 -20"/>
+    </g>
+  </g>
+
+  <!-- cutting board + vegetables -->
+  <g>
+    <rect x="96" y="322" width="150" height="34" rx="14" fill="#D8C3A5" stroke="#49392E" stroke-width="4"/>
+    <circle cx="234" cy="339" r="6" fill="#F7F3EA" stroke="#49392E" stroke-width="3"/>
+    <!-- tomato -->
+    <circle cx="130" cy="308" r="20" fill="#a85a4a" stroke="#49392E" stroke-width="3.5"/>
+    <path d="M122 292 q8 -10 16 0" stroke="#49392E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <!-- carrot -->
+    <path d="M168 330 l40 -12 l-28 30 z" fill="#A88968" stroke="#49392E" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- greens -->
+    <ellipse cx="216" cy="306" rx="26" ry="18" fill="#89947B" stroke="#49392E" stroke-width="3.5"/>
+    <path d="M200 300 q16 -14 32 0 M200 310 q16 -12 32 0" stroke="#49392E" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- bowl on right -->
+  <g>
+    <path d="M560 322 q0 26 34 26 q34 0 34 -26 z" fill="#FFFFFF" stroke="#49392E" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="594" cy="322" rx="34" ry="7" fill="#EEE6D8" stroke="#49392E" stroke-width="3.5"/>
+    <!-- chopsticks resting on bowl -->
+    <line x1="562" y1="286" x2="632" y2="322" stroke="#49392E" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="578" y1="280" x2="648" y2="316" stroke="#49392E" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- potted plant on counter -->
+  <g>
+    <path d="M660 300 q0 -26 0 -40 M660 300 q-18 -10 -24 -30 M660 300 q18 -10 24 -30" stroke="#49392E" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M646 300 h28 l-4 22 h-20 z" fill="#a85a4a" stroke="#49392E" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="646" cy="262" r="6" fill="#89947B" stroke="#49392E" stroke-width="3"/>
+    <circle cx="676" cy="266" r="6" fill="#89947B" stroke="#49392E" stroke-width="3"/>
+    <circle cx="661" cy="250" r="6" fill="#89947B" stroke="#49392E" stroke-width="3"/>
+  </g>
+</svg>
