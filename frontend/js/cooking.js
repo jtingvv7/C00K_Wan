@@ -12,6 +12,10 @@ const cooking = {
   // completion view
   stream: null,
   blob: null,
+
+  // ui.renderRecipe parses instructions for the preview list, so the
+  // parser must live on the same object ui.js references.
+  parseInstructionSteps,
 };
 
 /* ---------- Instruction parsing ---------- */
