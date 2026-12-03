@@ -57,13 +57,13 @@ async function checkBackendHealth() {
 
 function wireEvents() {
   /* Step 1 — upload */
-  document.getElementById("openCameraBtn").addEventListener("click", openCamera);
-  document.getElementById("closeCameraBtn").addEventListener("click", closeCamera);
-  document.getElementById("captureBtn").addEventListener("click", capturePhoto);
-  document.getElementById("retakeBtn").addEventListener("click", retakePhoto);
-  document.getElementById("usePhotoBtn").addEventListener("click", useCapturedPhoto);
+  onElement("openCameraBtn", "click", openCamera);
+  onElement("closeCameraBtn", "click", closeCamera);
+  onElement("captureBtn", "click", capturePhoto);
+  onElement("retakeBtn", "click", retakePhoto);
+  onElement("usePhotoBtn", "click", useCapturedPhoto);
 
-  document.getElementById("openGalleryBtn").addEventListener("click", () => {
+  onElement("openGalleryBtn", "click", () => {
     stopCameraIfRunning();
     document.getElementById("fileInput").click();
   });
@@ -91,33 +91,35 @@ function wireEvents() {
     addFiles(Array.from(e.dataTransfer.files || []));
   });
 
-  document.getElementById("fileInput").addEventListener("change", (e) => {
+  onElement("fileInput", "change", (e) => {
     addFiles(Array.from(e.target.files || []));
     e.target.value = ""; // allow re-selecting the same file
   });
 
-  document.getElementById("previewRow").addEventListener("click", (e) => {
+  onElement("previewRow", "click", (e) => {
     const btn = e.target.closest(".preview-remove");
     if (btn) removeFile(Number(btn.dataset.index));
   });
-  document.getElementById("clearAllBtn").addEventListener("click", () => {
+  onElement("clearAllBtn", "click", () => {
     appState.images = [];
     refreshUploadUi();
   });
 
-  document.getElementById("uploadBtn").addEventListener("click", onUploadSubmit);
+  onElement("uploadBtn", "click", onUploadSubmit);
 
   /* Step 2 — recognition */
-  document.getElementById("retryRecognizeBtn").addEventListener("click", runRecognition);
-  document.getElementById("manualEntryBtn").addEventListener("click", enterManualMode);
+  onElement("retryRecognizeBtn", "click", runRecognition);
+  onElement("manualEntryBtn", "click", enterManualMode);
+  onElement("reuploadPhotoBtn", "click", reuploadPhoto);
+  onElement("noIngredientsManualBtn", "click", enterManualMode);
 
   /* Step 3 — ingredients */
-  document.getElementById("addIngredientForm").addEventListener("submit", (e) => {
+  onElement("addIngredientForm", "submit", (e) => {
     e.preventDefault();
     addIngredient();
   });
   // Chip actions live inside the fridge shelf (chips are re-rendered, so delegate)
-  document.getElementById("chipsBox").addEventListener("click", (e) => {
+  onElement("chipsBox", "click", (e) => {
     const removeBtn = e.target.closest("[data-remove]");
     if (removeBtn) {
       appState.ingredients.splice(Number(removeBtn.dataset.remove), 1);
@@ -127,50 +129,76 @@ function wireEvents() {
     const nameSpan = e.target.closest(".chip-name");
     if (nameSpan) editIngredient(Number(nameSpan.dataset.index));
   });
-  document.getElementById("backToUploadBtn").addEventListener("click", startOver);
-  document.getElementById("confirmBtn").addEventListener("click", onConfirmSubmit);
-  document.getElementById("generateFromListBtn").addEventListener("click", onGenerateFromList);
+  onElement("backToUploadBtn", "click", startOver);
+  onElement("confirmBtn", "click", onConfirmSubmit);
+  onElement("generateFromListBtn", "click", onGenerateFromList);
 
   /* Step 4 — confirmation */
-  document.getElementById("generateBtn").addEventListener("click", onGenerateFromUpload);
-  document.getElementById("editIngredientsBtn").addEventListener("click", () => {
+  onElement("generateBtn", "click", onGenerateFromUpload);
+  onElement("editIngredientsBtn", "click", () => {
     appState.confirmed = false;
     ui.renderChips(appState.ingredients, appState.mode);
     ui.showStep(3);
   });
-  document.getElementById("startOverBtn").addEventListener("click", startOver);
+  onElement("startOverBtn", "click", startOver);
 
   /* Step 5 — results */
-  document.getElementById("chooseRecipeBtn").addEventListener("click", () => {
-    if (appState.recipes) cooking.openCookingMode(appState.recipes);
+  onElement("chooseRecipeBtn", "click", () => {
+    const recipe = appState.recipes || loadLastRecipe();
+    if (!recipe) {
+      // Deep-linked/reloaded page with no recipe in memory — send the user
+      // back to generate one instead of failing silently.
+      ui.showToast(
+        "No recipe is loaded in this session yet — generate one first.",
+        "info",
+        6000
+      );
+      ui.showStep(3);
+      return;
+    }
+    appState.recipes = recipe; // restore in-memory state if it was lost
+    if (typeof (window.cooking && window.cooking.openCookingMode) === "function") {
+      window.cooking.openCookingMode(recipe);
+    } else if (typeof cooking !== "undefined" &&
+               typeof cooking.openCookingMode === "function") {
+      cooking.openCookingMode(recipe);
+    } else {
+      // cooking.js failed to load — tell the user instead of throwing.
+      ui.showToast(
+        "The cooking guide failed to load. Please refresh the page and try again.",
+        "error",
+        7000
+      );
+    }
   });
-  document.getElementById("cookAnotherBtn").addEventListener("click", startOver);
-  document.getElementById("regenerateBtn").addEventListener("click", onRegenerateRecipe);
-  document.getElementById("backToIngredientsBtn").addEventListener("click", () => {
+  onElement("cookAnotherBtn", "click", startOver);
+  onElement("regenerateBtn", "click", onRegenerateRecipe);
+  onElement("backToIngredientsBtn", "click", () => {
     appState.confirmed = false;
     ui.renderChips(appState.ingredients, appState.mode);
     ui.showStep(3);
   });
 
   /* Navbar */
-  document.getElementById("brandLink").addEventListener("click", (e) => {
+  onElement("brandLink", "click", (e) => {
     e.preventDefault();
     startOver();
   });
-  document.getElementById("startOverBtnNav").addEventListener("click", startOver);
+  onElement("startOverBtnNav", "click", startOver);
 
   /* Welcome panel: two simple text buttons, illustration left / text right */
-  document.getElementById("heroGetStartedBtn").addEventListener("click", () => ui.showStep(1));
-  document.getElementById("authNavBtnWelcome").addEventListener("click", () => {
+  onElement("heroGetStartedBtn", "click", () => ui.showStep(1));
+  onElement("authNavBtnWelcome", "click", () => {
     setAuthMode("login");
     openAuthModal();
   });
-  document.getElementById("authBackToHomeBtn").addEventListener("click", () => {
-    bootstrap.Modal.getInstance(document.getElementById("authModal"))?.hide();
+  onElement("authBackToHomeBtn", "click", () => {
+    const authModalInstance = bootstrap.Modal.getInstance(document.getElementById("authModal"));
+    if (authModalInstance) authModalInstance.hide();
     ui.showStep(0);
   });
-  document.getElementById("uploadManualEntryBtn").addEventListener("click", enterManualMode);
-  document.getElementById("backToWelcomeBtn").addEventListener("click", () => ui.showStep(0));
+  onElement("uploadManualEntryBtn", "click", enterManualMode);
+  onElement("backToWelcomeBtn", "click", () => ui.showStep(0));
 }
 
 /* ------------------------------------------------------------------ */
@@ -340,13 +368,28 @@ async function runRecognition() {
 
   if (result.ok) {
     // Backend contract: { upload_id, ingredients: [...] }
-    appState.ingredients = result.data.ingredients || [];
+    const detected = result.data.ingredients || [];
+    // Guard: only advance to the ingredients/confirm step when the AI
+    // actually found something edible. An empty or invalid list means the
+    // photo was probably wrong — stay on the recognition state instead.
+    if (!Array.isArray(detected) || detected.length === 0) {
+      ui.showNoIngredientsDetected();
+      ui.showToast(
+        "No ingredients were detected in your photo. Was the wrong photo uploaded? " +
+        "Try re-uploading a clearer photo of your food or ingredients.",
+        "error",
+        7000
+      );
+      return;
+    }
+    appState.ingredients = detected;
     appState.mode = "recognition";
     ui.renderChips(appState.ingredients, appState.mode);
     ui.showStep(3);
     return;
   }
 
+  // Any recognition error keeps the user here — never advance to Confirm.
   if (result.status === 501) {
     // AI recognition not implemented yet — designed-for state, not a crash.
     ui.showRecognitionFallback();
@@ -360,6 +403,15 @@ async function runRecognition() {
     ui.showToast("Your session expired. Please upload your photos again.", "info");
     setTimeout(startOver, 1500);
   }
+}
+
+/** Leave the recognition screen and go back to the upload panel. */
+function reuploadPhoto() {
+  appState.uploadId = null; // the old upload is unusable for a fresh try
+  appState.images = [];
+  appState.confirmed = false;
+  ui.resetUploadPanel();
+  ui.showStep(1);
 }
 
 /** Manual mode: no upload_id exists, so /confirm is never called. */
@@ -498,7 +550,50 @@ function finishGeneration(result) {
   }
 
   appState.recipes = result.data;
-  ui.renderRecipe(result.data);
+  persistLastRecipe(result.data);
+  try {
+    ui.renderRecipe(result.data);
+  } catch (err) {
+    console.error("Recipe render failed:", err);
+    ui.showToast(
+      "The recipe couldn't be displayed properly — please try generating again.",
+      "error",
+      7000
+    );
+  }
+}
+
+/* ---------- Last-recipe persistence (sessionStorage) ----------
+   Keeps the recipe result screen working after a page reload: the app can
+   deep-link to #/recipe, where in-memory state is empty. sessionStorage
+   (not localStorage) so closing the tab ends the session cleanly. */
+
+const LAST_RECIPE_KEY = "cookwan_last_recipe";
+
+function persistLastRecipe(recipeData) {
+  try {
+    safeSessionSet(LAST_RECIPE_KEY, JSON.stringify(recipeData));
+  } catch (err) {
+    /* non-fatal — the in-memory copy still works */
+  }
+}
+
+function loadLastRecipe() {
+  try {
+    const raw = safeSessionGet(LAST_RECIPE_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return data && data.recipe ? data : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function clearLastRecipe() {
+  try {
+    safeSessionRemove(LAST_RECIPE_KEY);
+  } catch (err) {
+    /* non-fatal */
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -536,22 +631,48 @@ async function onRegenerateRecipe() {
 /* My Dishes + optional account (dual-mode feature)                     */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Null-safe addEventListener: binds only when the element exists, so a
+ * missing element in the current HTML never throws or aborts the rest of
+ * the event wiring. Returns the bound element (or null).
+ */
+function onElement(id, event, handler) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener(event, handler);
+  return el;
+}
+
 function wireDishEvents() {
   // Navbar
-  document.getElementById("authNavBtn").addEventListener("click", openAuthModal);
-  document.getElementById("myDishesNavBtn").addEventListener("click", openMyDishes);
+  onElement("authNavBtn", "click", openAuthModal);
+  onElement("authNavBtnWelcome", "click", openAuthModal);
+  onElement("myDishesNavBtn", "click", openMyDishes);
+
+  // Logged-in username dropdown (Bootstrap handles open/close + outside click)
+  onElement("userDropdownJournalBtn", "click", () => {
+    const menu = document.getElementById("userDropdownMenu");
+    const instance = menu && bootstrap.Dropdown.getInstance(menu);
+    if (instance) instance.hide();
+    openMyDishes();
+  });
+  onElement("userDropdownLogoutBtn", "click", async () => {
+    const menu = document.getElementById("userDropdownMenu");
+    const instance = menu && bootstrap.Dropdown.getInstance(menu);
+    if (instance) instance.hide();
+    await signOut();
+  });
 
   // Auth modal
-  document.getElementById("authForm").addEventListener("submit", (e) => {
+  onElement("authForm", "submit", (e) => {
     e.preventDefault();
     submitAuth(document.getElementById("authTitle").textContent === "Create Account"
       ? "register" : "login");
   });
-  document.getElementById("showRegisterBtn").addEventListener("click", () => setAuthMode("register"));
-  document.getElementById("showLoginBtn").addEventListener("click", () => setAuthMode("login"));
+  onElement("showRegisterBtn", "click", () => setAuthMode("register"));
+  onElement("showLoginBtn", "click", () => setAuthMode("login"));
 
   // My Dishes tab controls
-  document.getElementById("backToCookingBtn").addEventListener("click", () => {
+  onElement("backToCookingBtn", "click", () => {
     // Return to the recipe if one is showing, otherwise restart the flow.
     if (appState.recipes) {
       ui.showStep(5);
@@ -559,19 +680,19 @@ function wireDishEvents() {
       startOver();
     }
   });
-  document.getElementById("startCookingBtn").addEventListener("click", startOver);
-  document.getElementById("syncNowBtn").addEventListener("click", (e) => {
+  onElement("startCookingBtn", "click", startOver);
+  onElement("syncNowBtn", "click", (e) => {
     e.preventDefault();
     refreshDishes();
   });
-  document.getElementById("logoutBtn").addEventListener("click", (e) => {
+  onElement("logoutBtn", "click", (e) => {
     e.preventDefault();
     signOut();
   });
 
-  // Guest sign-in shortcuts
+  // Guest sign-in shortcuts (some links may not exist in every layout)
   for (const id of ["guestSignInLink", "guestSignInLink2"]) {
-    document.getElementById(id).addEventListener("click", (e) => {
+    onElement(id, "click", (e) => {
       e.preventDefault();
       setAuthMode("login");
       openAuthModal();
@@ -579,7 +700,7 @@ function wireDishEvents() {
   }
 
   // Dish grid actions (cards are re-rendered, so delegate)
-  document.getElementById("dishGrid").addEventListener("click", (e) => {
+  onElement("dishGrid", "click", (e) => {
     const openBtn = e.target.closest("[data-open-dish]");
     if (openBtn) {
       const dish = dishState.dishes.find(
@@ -592,17 +713,6 @@ function wireDishEvents() {
     if (delBtn) onDeleteDish(delBtn.dataset.deleteDish);
   });
 
-  // Live-sync the inline mode badge when auth state changes
-  const observer = new MutationObserver(updateInlineDishBadge);
-  const badge = document.getElementById("dishModeBadge");
-  observer.observe(badge, { childList: true, characterData: true, subtree: true });
-  updateInlineDishBadge();
-}
-
-function updateInlineDishBadge() {
-  const badge = document.getElementById("dishModeBadge");
-  const inline = document.getElementById("dishModeBadgeInline");
-  if (inline && badge) inline.textContent = badge.textContent;
 }
 
 /* ------------------------------------------------------------------ */
@@ -637,6 +747,7 @@ function startOver() {
   appState.confirmed = false;
   appState.recipes = null;
   appState.excludedRecipes = []; // new session — reset exclusions
+  clearLastRecipe();
   capturedImages.length = 0;
 
   ui.resetUploadPanel();

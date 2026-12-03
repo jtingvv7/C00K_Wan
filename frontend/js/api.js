@@ -21,6 +21,110 @@ const ALLOWED_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp"];
 /* Max upload request size — mirrors backend/config.py MAX_CONTENT_LENGTH (16 MB). */
 const MAX_CONTENT_LENGTH_BYTES = 16 * 1024 * 1024;
 
+/* ------------------------------------------------------------------ */
+/* Safe storage wrappers                                                */
+/* Browsers with "Tracking Prevention" or disabled site data throw on    */
+/* ANY localStorage/sessionStorage access. These wrappers never throw.   */
+/* ------------------------------------------------------------------ */
+
+let storageWarningShown = false;
+
+function storageAvailable(kind) {
+  try {
+    const s = window[kind];
+    const probe = "__cookwan_probe__";
+    s.setItem(probe, "1");
+    s.removeItem(probe);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+const HAS_LOCAL = storageAvailable("localStorage");
+const HAS_SESSION = storageAvailable("sessionStorage");
+
+function warnStorageBlocked() {
+  if (storageWarningShown) return;
+  storageWarningShown = true;
+  if (typeof ui !== "undefined" && ui.showToast) {
+    ui.showToast(
+      "Your browser is blocking local storage, so saved dishes on this device " +
+      "won't persist. Sign in to sync them to your account instead.",
+      "error",
+      8000
+    );
+  }
+}
+
+/** Safe localStorage read; returns null when blocked/unavailable. */
+function safeLocalGet(key) {
+  if (!HAS_LOCAL) return null;
+  try {
+    return localStorage.getItem(key);
+  } catch (err) {
+    warnStorageBlocked();
+    return null;
+  }
+}
+
+/** Safe localStorage write; returns true on success, false when blocked. */
+function safeLocalSet(key, value) {
+  if (!HAS_LOCAL) {
+    warnStorageBlocked();
+    return false;
+  }
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (err) {
+    // Quota exceeded or blocked mid-session.
+    warnStorageBlocked();
+    return false;
+  }
+}
+
+/** Safe localStorage remove. */
+function safeLocalRemove(key) {
+  if (!HAS_LOCAL) return;
+  try {
+    localStorage.removeItem(key);
+  } catch (err) {
+    /* ignore */
+  }
+}
+
+/** Safe sessionStorage read; returns null when blocked/unavailable. */
+function safeSessionGet(key) {
+  if (!HAS_SESSION) return null;
+  try {
+    return sessionStorage.getItem(key);
+  } catch (err) {
+    return null;
+  }
+}
+
+/** Safe sessionStorage write; returns true on success. */
+function safeSessionSet(key, value) {
+  if (!HAS_SESSION) return false;
+  try {
+    sessionStorage.setItem(key, value);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+/** Safe sessionStorage remove. */
+function safeSessionRemove(key) {
+  if (!HAS_SESSION) return;
+  try {
+    sessionStorage.removeItem(key);
+  } catch (err) {
+    /* ignore */
+  }
+}
+
 /**
  * POST /api/ingredients/upload — multipart/form-data, field name "images".
  * (Field name verified against backend/routes/ingredients.py:

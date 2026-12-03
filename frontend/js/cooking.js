@@ -44,14 +44,61 @@ function parseInstructionSteps(instructions) {
 function openCookingMode(recipeData) {
   const recipe = recipeData.recipe || {};
   cooking.steps = parseInstructionSteps(recipe.instructions);
-  cooking.current = 0;
   cooking.checked = new Set();
 
   document.getElementById("cookingTitle").textContent = recipe.name || "Unnamed recipe";
   renderCookingTime(recipeData, "cookingTime", "cookingTimeValue");
   renderCookingChecklist(recipeData);
-  renderCookStep();
+  renderCookingMissing(recipeData);
+  renderCookingAllSteps();
+
+  // Reset the save section for a fresh cooking session.
+  stopCompletionCamera();
+  cooking.blob = null;
+  document.getElementById("completionPhotoWrap").classList.add("d-none");
+  document.getElementById("completionCameraSection").classList.add("d-none");
+  const input = document.getElementById("completedPhotoInput");
+  if (input) input.value = "";
+  const note = document.getElementById("dishNoteInput");
+  if (note) note.value = "";
+  const saveBtn = document.getElementById("saveCompletedDishBtn");
+  if (saveBtn) saveBtn.disabled = true;
+  const journalBtn = document.getElementById("viewJournalBtn");
+  if (journalBtn) journalBtn.disabled = !dishState.dishes.length;
+
   ui.showStep(7);
+}
+
+/** "You may need to buy" reminder inside Cooking Mode. */
+function renderCookingMissing(recipeData) {
+  const missing = recipeData.missing_ingredients || [];
+  const wrap = document.getElementById("cookingMissingWrap");
+  const list = document.getElementById("cookingMissingList");
+  if (missing.length) {
+    list.textContent = missing.join(", ");
+    wrap.classList.remove("d-none");
+  } else {
+    wrap.classList.add("d-none");
+  }
+}
+
+/** Render every instruction step in order; the user scrolls through them. */
+function renderCookingAllSteps() {
+  const ol = document.getElementById("cookingAllSteps");
+  const emptyMsg = document.getElementById("cookingStepsEmpty");
+  const count = document.getElementById("cookingStepsCount");
+  ol.innerHTML = "";
+  cooking.steps.forEach((s) => {
+    const li = document.createElement("li");
+    li.textContent = s;
+    ol.appendChild(li);
+  });
+  if (emptyMsg) emptyMsg.hidden = cooking.steps.length > 0;
+  if (count) {
+    count.textContent = cooking.steps.length
+      ? `${cooking.steps.length} step${cooking.steps.length === 1 ? "" : "s"}`
+      : "";
+  }
 }
 
 function renderCookingTime(recipeData, wrapId, valueId) {
@@ -94,63 +141,7 @@ function toggleChecklistItem(index) {
   }
 }
 
-function renderCookStep() {
-  const total = cooking.steps.length;
-  const n = cooking.current + 1;
-  const kicker = document.getElementById("cookStepKicker");
-  const text = document.getElementById("cookStepText");
-  const label = document.getElementById("cookingProgressLabel");
-  const fill = document.getElementById("cookProgressBarFill");
-  const bar = document.getElementById("cookProgressBar");
-
-  kicker.textContent = total ? `STEP ${n} OF ${total}` : "NO STEPS SAVED";
-  text.textContent = total ? cooking.steps[cooking.current] : "This recipe has no saved instructions.";
-  label.textContent = `Step ${n || 1} of ${total || 1}`;
-
-  const pct = total ? Math.round((cooking.current / (total - 1)) * 100) : 0;
-  fill.style.width = `${pct}%`;
-  bar.setAttribute("aria-valuenow", String(pct));
-
-  document.getElementById("prevStepBtn").disabled = cooking.current === 0;
-  const nextBtn = document.getElementById("nextStepBtn");
-  const last = cooking.current >= total - 1;
-  nextBtn.innerHTML = last
-    ? '<i class="bi bi-check2-circle me-2"></i>Finish Cooking'
-    : '<i class="bi bi-arrow-right me-2"></i>Next Step';
-}
-
-function cookPrevStep() {
-  if (cooking.current > 0) {
-    cooking.current--;
-    renderCookStep();
-  }
-}
-
-function cookNextStep() {
-  const total = cooking.steps.length;
-  if (cooking.current < total - 1) {
-    cooking.current++;
-    renderCookStep();
-  } else {
-    openCookingCompleted();
-  }
-}
-
-/* ---------- Cooking Completed ---------- */
-
-function openCookingCompleted() {
-  stopCompletionCamera();
-  cooking.blob = null;
-  document.getElementById("completionPhotoWrap").classList.add("d-none");
-  document.getElementById("completionCameraSection").classList.add("d-none");
-  document.getElementById("completionActions").classList.remove("d-none");
-  const input = document.getElementById("completedPhotoInput");
-  input.value = "";
-  const saveBtn = document.getElementById("saveCompletedDishBtn");
-  saveBtn.disabled = true;
-  document.getElementById("viewJournalBtn").disabled = !dishState.dishes.length;
-  ui.showStep(8);
-}
+/* ---------- Cooking Completed (save section lives in the cooking view) ---------- */
 
 function startCompletionCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -208,7 +199,6 @@ function setCompletedPhoto(blob) {
   cooking.blob = blob;
   document.getElementById("completedDishImg").src = URL.createObjectURL(blob);
   document.getElementById("completionPhotoWrap").classList.remove("d-none");
-  document.getElementById("completionActions").classList.add("d-none");
   document.getElementById("saveCompletedDishBtn").disabled = false;
 }
 
@@ -216,7 +206,6 @@ function clearCompletedPhoto() {
   cooking.blob = null;
   document.getElementById("completedPhotoInput").value = "";
   document.getElementById("completionPhotoWrap").classList.add("d-none");
-  document.getElementById("completionActions").classList.remove("d-none");
   document.getElementById("saveCompletedDishBtn").disabled = true;
 }
 
@@ -251,11 +240,15 @@ async function saveCompletedDish() {
     return;
   }
 
+  const noteEl = document.getElementById("dishNoteInput");
+  const note = noteEl ? noteEl.value.trim() : "";
+
   const dish = {
     name: recipe.name,
     instructions: recipe.instructions,
     required_ingredients: recipe.required_ingredients || [],
     photo,
+    note: note || undefined,
   };
 
   const ok = await saveDish(dish);
@@ -271,8 +264,6 @@ async function saveCompletedDish() {
 /* ---------- Event wiring ---------- */
 
 function wireCookingEvents() {
-  document.getElementById("prevStepBtn").addEventListener("click", cookPrevStep);
-  document.getElementById("nextStepBtn").addEventListener("click", cookNextStep);
   document.getElementById("exitCookingBtn").addEventListener("click", () => ui.showStep(5));
 
   document.getElementById("cookingChecklist").addEventListener("click", (e) => {
@@ -294,12 +285,25 @@ function wireCookingEvents() {
   document.getElementById("replaceDishPhotoBtn").addEventListener("click", clearCompletedPhoto);
   document.getElementById("saveCompletedDishBtn").addEventListener("click", saveCompletedDish);
   document.getElementById("viewJournalBtn").addEventListener("click", openMyDishes);
-  document.getElementById("maybeLaterBtn").addEventListener("click", () => ui.showStep(0));
 }
 
-window.cooking = {
+window.cooking = Object.assign({}, window.cooking, {
   wireCookingEvents,
   openCookingMode,
-  openCookingCompleted,
   parseInstructionSteps,
-};
+});
+// The lexical `cooking` binding (const above) already carries
+// openCookingMode via the object literal; guard against stale cached copies
+// that predate a method by attaching it dynamically if missing.
+if (typeof cooking.openCookingMode !== "function") {
+  Object.defineProperty(cooking, "openCookingMode", {
+    value: openCookingMode,
+    configurable: true,
+  });
+}
+if (typeof cooking.parseInstructionSteps !== "function") {
+  Object.defineProperty(cooking, "parseInstructionSteps", {
+    value: parseInstructionSteps,
+    configurable: true,
+  });
+}

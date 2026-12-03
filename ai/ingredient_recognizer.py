@@ -80,9 +80,39 @@ def _to_data_url(image_input):
     return f"data:image/jpeg;base64,{encoded}"
 
 
+# Items at or above this confidence are considered real ingredients.
+# Below it (or missing) the model's guess is treated as noise.
+_MIN_CONFIDENCE = 0.6
+
+# Common background/container/noise words that vision models blurt out
+# even when told not to. Matched as whole names after normalization.
+_NON_INGREDIENT_WORDS = {
+    "table", "wall", "floor", "counter", "countertop", "hand", "hands",
+    "finger", "fingers", "phone", "screen", "smartphone", "laptop",
+    "plastic bag", "bag", "plate", "bowl", "cup", "mug", "glass",
+    "cutlery", "fork", "knife", "spoon", "pan", "pot", "kettle",
+    "napkin", "towel", "box", "packaging", "bottle cap", "person",
+    "face", "people", "background", "shadow", "picture", "photo",
+    "book", "newspaper", "plant", "flower", "vase", "decor",
+    "decoration", "appliance", "sink", "faucet", "window", "door",
+    "chair", "shelf", "cabinet", "napkin holder", "container",
+    "tray", "lid", "straw", "wrapper", "can", "tin", "jar lid",
+}
+
+
+def _is_noise(name):
+    """True when a recognized name is obvious background/container noise."""
+    return name in _NON_INGREDIENT_WORDS
+
+
 def _parse_response(content):
     """Parse the model reply into a clean list[str], raising ValueError on
-    anything malformed so the backend turns it into HTTP 400."""
+    anything malformed so the backend turns it into HTTP 400.
+
+    Accepts both the plain string shape (["egg", ...]) and the confidence
+    shape ([{"name": "egg", "confidence": 0.9}, ...]); the returned list
+    contains only names, so existing callers are unaffected.
+    """
     text = content.strip()
     if text.startswith("```"):
         text = text.strip("`")
@@ -97,20 +127,34 @@ def _parse_response(content):
     if not isinstance(data, dict) or "ingredients" not in data:
         raise ValueError("AI response is missing the 'ingredients' key.")
     items = data["ingredients"]
-    if not isinstance(items, list) or not all(
-        isinstance(item, str) for item in items
-    ):
-        raise ValueError("AI 'ingredients' value is not a list of strings.")
+    if not isinstance(items, list):
+        raise ValueError("AI 'ingredients' value is not a list.")
 
-    # Clean, lowercase, de-duplicated names (backend compares case- and
-    # whitespace-insensitively, but sending clean names keeps results sane).
+    # Clean, lowercase, de-duplicated names, filtered for confidence and
+    # obvious background/container noise so a cluttered photo can't sneak
+    # 1-2 hallucinated items through to the confirm step.
     seen = set()
     ingredients = []
     for item in items:
-        name = item.strip().lower()
-        if name and name not in seen:
-            seen.add(name)
-            ingredients.append(name)
+        confidence = None
+        if isinstance(item, dict):
+            name = str(item.get("name", "")).strip().lower()
+            try:
+                confidence = float(item.get("confidence"))
+            except (TypeError, ValueError):
+                confidence = None
+        elif isinstance(item, str):
+            name = item.strip().lower()
+        else:
+            continue
+        if not name or name in seen:
+            continue
+        if _is_noise(name):
+            continue
+        if confidence is not None and confidence < _MIN_CONFIDENCE:
+            continue
+        seen.add(name)
+        ingredients.append(name)
     return ingredients
 
 

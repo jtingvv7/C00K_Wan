@@ -22,15 +22,26 @@ SYSTEM_PROMPT = (
 
 INGREDIENT_RECOGNITION_PROMPT = (
     "You are a kitchen vision assistant. Look at the photo and list every "
-    "food ingredient you can clearly see in it. Respond ONLY with a JSON "
+    "cooking ingredient you can clearly see in it. Respond ONLY with a JSON "
     "object (no markdown fences, no extra text) in this exact shape:\n"
-    '{"ingredients": ["<ingredient>", ...]}\n'
+    '{"ingredients": [{"name": "<ingredient>", "confidence": 0.0-1.0}, ...]}\n'
     "Rules:\n"
-    "- List only food ingredients that are actually visible; ignore "
-    "packaging text, people, utensils, and background objects.\n"
+    "- List ONLY clear, usable cooking ingredients or seasonings that are "
+    "actually visible and recognizable: raw or cooked foods, herbs, spices, "
+    "staples (rice, flour, oil, salt, ...).\n"
+    "- EXCLUDE everything that is not a cooking ingredient, even if visible: "
+    "people, body parts, faces, tables, walls, floors, counters, plates, "
+    "bowls, cups, cutlery, pans, appliances, phones, screens, packaging, "
+    "boxes, plastic bags, decorations, plants in pots, books, and any "
+    "background clutter.\n"
+    "- EXCLUDE anything you are not sure about: if you would rate your "
+    "confidence below 0.6, leave the item out entirely. Never guess.\n"
+    "- Do not count ingredients printed on packaging or in pictures; only "
+    "real, physical food items in the scene.\n"
     "- Use short, lowercase, singular ingredient names (e.g. 'egg', "
     "'tomato', 'rice').\n"
-    "- If no food ingredients are visible, return an empty list."
+    "- If there are no clear cooking ingredients, return an EMPTY list "
+    '({"ingredients": []}) rather than guessing.'
 )
 
 

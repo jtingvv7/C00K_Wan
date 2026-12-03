@@ -53,8 +53,9 @@ function handleHashNavigation() {
   const route = location.hash.replace(/^#\//, "") || "welcome";
   const step = ROUTE_STEPS[route];
   if (step === undefined) return;
+  const visiblePanel = document.querySelector(".panel:not(.d-none)");
   const current = Number(
-    (document.querySelector(".panel:not(.d-none)")?.id || "panel-0").split("-")[1]
+    ((visiblePanel && visiblePanel.id) || "panel-0").split("-")[1]
   );
   if (step === current) return;
   // Navigate panels directly; going back cancels in-flight generation guards.
@@ -162,10 +163,22 @@ function resetUploadPanel() {
 function showRecognizeLoading(show) {
   document.getElementById("recognizeLoading").classList.toggle("d-none", !show);
   document.getElementById("recognizeFallback").classList.toggle("d-none", show);
+  if (show) {
+    document.getElementById("recognizeNoIngredients").classList.add("d-none");
+  }
 }
 
 function showRecognitionFallback() {
   showRecognizeLoading(false);
+  document.getElementById("recognizeNoIngredients").classList.add("d-none");
+  document.getElementById("recognizeFallback").classList.remove("d-none");
+}
+
+/** Recognition succeeded but found nothing edible — prompt a re-upload. */
+function showNoIngredientsDetected() {
+  document.getElementById("recognizeLoading").classList.add("d-none");
+  document.getElementById("recognizeFallback").classList.add("d-none");
+  document.getElementById("recognizeNoIngredients").classList.remove("d-none");
 }
 
 function showRecognizePanel() {
@@ -293,6 +306,17 @@ function renderConfirmedChips(list) {
 /* ---------- Recipe results (Step 5) ---------- */
 
 function renderRecipe(data) {
+  // Always clear the loading spinner, even if rendering hits unexpected data
+  // (a stuck spinner is worse than a partial render).
+  try {
+    renderRecipeInner(data);
+  } finally {
+    document.getElementById("recipeLoading").classList.add("d-none");
+    document.getElementById("recipeResults").classList.remove("d-none");
+  }
+}
+
+function renderRecipeInner(data) {
   const recipe = data.recipe || {};
   const available = data.available_ingredients || [];
   const missing = data.missing_ingredients || [];
@@ -320,24 +344,20 @@ function renderRecipe(data) {
   fillIngredientList("missingList", missing, () => "lacking");
   fillIngredientList("availableList", available, () => "ok");
 
-  // Instructions preview: first 3 parsed steps, full guide in Cooking Mode.
+  // Show ALL cooking steps right on the result screen — only one recipe is
+  // generated at a time, so hiding steps behind a preview serves no one.
+  // "Choose This Recipe" opens the step-by-step Cooking Mode guide.
   const steps = cooking.parseInstructionSteps(recipe.instructions);
   const previewOl = document.getElementById("instructionsPreview");
   previewOl.innerHTML = "";
-  steps.slice(0, 3).forEach((s) => {
+  steps.forEach((s) => {
     const li = document.createElement("li");
     li.textContent = s;
     previewOl.appendChild(li);
   });
   const note = document.getElementById("previewMoreNote");
-  if (steps.length > 3) {
-    note.textContent = `Plus ${steps.length - 3} more step${steps.length - 3 === 1 ? "" : "s"} — choose this recipe to see the full cooking guide.`;
-  } else {
-    note.textContent = "";
-  }
+  note.textContent = "";
 
-  document.getElementById("recipeLoading").classList.add("d-none");
-  document.getElementById("recipeResults").classList.remove("d-none");
   showStep(5);
 }
 
@@ -428,6 +448,16 @@ function showDishDetail(dish) {
   document.getElementById("dishDetailIngredients").innerHTML = required.length
     ? required.map((n) => `<span class="confirmed-chip"><i class="bi bi-egg-fried"></i>${escapeHtml(n)}</span>`).join("")
     : '<span class="text-muted small">No ingredient list saved.</span>';
+  const noteWrap = document.getElementById("dishDetailNoteWrap");
+  const noteEl = document.getElementById("dishDetailNote");
+  if (noteWrap && noteEl) {
+    if (dish.note) {
+      noteEl.textContent = dish.note;
+      noteWrap.classList.remove("d-none");
+    } else {
+      noteWrap.classList.add("d-none");
+    }
+  }
   const block = document.getElementById("dishDetailInstructions");
   block.innerHTML = "";
   String(dish.instructions || "")
@@ -481,6 +511,7 @@ const ui = {
   resetUploadPanel,
   showRecognizeLoading,
   showRecognitionFallback,
+  showNoIngredientsDetected,
   showRecognizePanel,
   renderChips,
   renderConfirmedChips,

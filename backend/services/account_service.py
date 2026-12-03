@@ -73,6 +73,7 @@ def _init_db():
             instructions TEXT NOT NULL,
             required_ingredients TEXT NOT NULL,  -- JSON array
             photo TEXT,                          -- JPEG data URL or NULL
+            note TEXT,                           -- optional user note
             saved_date REAL NOT NULL
         );
         """
@@ -81,7 +82,19 @@ def _init_db():
     conn.close()
 
 
+def _migrate_db():
+    """Add columns introduced after the first release (no-op if present)."""
+    conn = _connect()
+    cols = {row["name"] for row in
+            conn.execute("PRAGMA table_info(dishes)").fetchall()}
+    if "note" not in cols:
+        conn.execute("ALTER TABLE dishes ADD COLUMN note TEXT")
+        conn.commit()
+    conn.close()
+
+
 _init_db()
+_migrate_db()
 
 
 def _dish_row_to_dict(row):
@@ -91,6 +104,7 @@ def _dish_row_to_dict(row):
         "instructions": row["instructions"],
         "required_ingredients": json.loads(row["required_ingredients"]),
         "photo": row["photo"],
+        "note": row["note"],
         "saved_date": row["saved_date"],
     }
 
@@ -188,19 +202,23 @@ def _validate_dish(dish):
         raise ValueError("'photo' must be a JPEG data URL string or null.")
     if photo and len(photo) > 2_000_000:
         raise ValueError("Photo is too large (max ~2 MB after compression).")
-    return name, instructions, required, photo
+    note = dish.get("note")
+    if note is not None and not isinstance(note, str):
+        raise ValueError("'note' must be a string.")
+    note = (note or "").strip()[:500] or None
+    return name, instructions, required, photo, note
 
 
 def save_dish(user_id, dish):
     """Store one dish for the user; returns it with its new backend id."""
-    name, instructions, required, photo = _validate_dish(dish)
+    name, instructions, required, photo, note = _validate_dish(dish)
     conn = _connect()
     try:
         cur = conn.execute(
             "INSERT INTO dishes (user_id, name, instructions, required_ingredients, "
-            "photo, saved_date) VALUES (?, ?, ?, ?, ?, ?)",
+            "photo, note, saved_date) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (user_id, name, instructions,
-             json.dumps(required), photo, time.time()),
+             json.dumps(required), photo, note, time.time()),
         )
         conn.commit()
         return {
@@ -209,6 +227,7 @@ def save_dish(user_id, dish):
             "instructions": instructions,
             "required_ingredients": required,
             "photo": photo,
+            "note": note,
             "saved_date": time.time(),
         }
     finally:
@@ -250,7 +269,7 @@ def merge_dishes(user_id, dishes):
     imported = 0
     for dish in dishes:
         try:
-            name, instructions, required, photo = _validate_dish(dish)
+            name, instructions, required, photo, note = _validate_dish(dish)
         except ValueError:
             continue  # skip malformed local entries, don't fail the merge
         if name.lower() in existing:
@@ -259,9 +278,10 @@ def merge_dishes(user_id, dishes):
         try:
             conn.execute(
                 "INSERT INTO dishes (user_id, name, instructions, "
-                "required_ingredients, photo, saved_date) VALUES (?, ?, ?, ?, ?, ?)",
+                "required_ingredients, photo, note, saved_date) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (user_id, name, instructions, json.dumps(required), photo,
-                 dish.get("saved_date") or time.time()),
+                 note, dish.get("saved_date") or time.time()),
             )
             conn.commit()
             existing.add(name.lower())

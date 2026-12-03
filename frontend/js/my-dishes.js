@@ -21,7 +21,7 @@ const AUTH_KEY = "cookwan_auth"; // { token, username } persisted locally
 
 function loadGuestDishes() {
   try {
-    const raw = localStorage.getItem(GUEST_DISHES_KEY);
+    const raw = safeLocalGet(GUEST_DISHES_KEY);
     const list = raw ? JSON.parse(raw) : [];
     return Array.isArray(list) ? list : [];
   } catch (err) {
@@ -30,29 +30,20 @@ function loadGuestDishes() {
 }
 
 function saveGuestDishes(dishes) {
-  try {
-    localStorage.setItem(GUEST_DISHES_KEY, JSON.stringify(dishes));
-    return true;
-  } catch (err) {
-    // Most likely cause: quota exceeded (photos are big).
-    ui.showToast(
-      "Could not save the dish locally — browser storage is full. " +
-      "Try removing some saved dishes or sign in to sync to your account.",
-      "error",
-      7000
-    );
-    return false;
-  }
+  // safeLocalSet never throws; it returns false when storage is blocked or
+  // full (quota — photos are big) and shows its own warning toast.
+  return safeLocalSet(GUEST_DISHES_KEY, JSON.stringify(dishes));
 }
 
 function addGuestDish(dish) {
   const dishes = loadGuestDishes();
   dishes.unshift({
-    id: `guest-${Date.now()}`,
+    id: `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     name: dish.name,
     instructions: dish.instructions,
     required_ingredients: dish.required_ingredients || [],
     photo: dish.photo || null,
+    note: dish.note || null,
     saved_date: Date.now() / 1000,
   });
   return saveGuestDishes(dishes);
@@ -67,7 +58,7 @@ function deleteGuestDish(id) {
 
 function loadAuth() {
   try {
-    const raw = localStorage.getItem(AUTH_KEY);
+    const raw = safeLocalGet(AUTH_KEY);
     const auth = raw ? JSON.parse(raw) : null;
     return auth && auth.token && auth.username ? auth : null;
   } catch (err) {
@@ -78,9 +69,9 @@ function loadAuth() {
 function persistAuth(auth) {
   try {
     if (auth) {
-      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+      safeLocalSet(AUTH_KEY, JSON.stringify(auth));
     } else {
-      localStorage.removeItem(AUTH_KEY);
+      safeLocalRemove(AUTH_KEY);
     }
   } catch (err) {
     /* non-fatal */
@@ -89,7 +80,7 @@ function persistAuth(auth) {
 
 /* ---------- Photo compression (HTML5 Canvas, max 600px JPEG) ---------- */
 
-const MAX_PHOTO_DIMENSION = 600;
+const MAX_PHOTO_DIMENSION = 500;
 
 function compressImageFile(file) {
   return new Promise((resolve, reject) => {
@@ -105,7 +96,7 @@ function compressImageFile(file) {
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL("image/jpeg", 0.8)); // JPEG data URL
+      resolve(canvas.toDataURL("image/jpeg", 0.75)); // JPEG data URL
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -178,7 +169,33 @@ function isSignedIn() {
 function updateAuthUi() {
   const signedIn = isSignedIn();
 
-  // Navbar button + label
+  // Top bar: Guest mode shows journal + sign-in buttons; logged-in mode
+  // swaps them for a single username dropdown badge.
+  const guestControls = [
+    document.getElementById("authNavBtn"),
+    document.getElementById("myDishesNavBtn"),
+    document.getElementById("authNavBtnWelcome"),
+  ];
+  guestControls.forEach((el) => {
+    if (el) el.classList.toggle("d-none", signedIn);
+  });
+  const dropdownWrap = document.getElementById("userDropdownWrap");
+  if (dropdownWrap) {
+    dropdownWrap.classList.toggle("d-none", !signedIn);
+    if (signedIn) {
+      const display = `@${dishState.username}`;
+      const label = document.getElementById("userDropdownLabel");
+      const name = document.getElementById("userDropdownName");
+      if (label) label.textContent = display;
+      if (name) name.textContent = display;
+      // Never leave the menu open across mode changes.
+      const menu = document.getElementById("userDropdownMenu");
+      const instance = menu && bootstrap.Dropdown.getInstance(menu);
+      if (instance) instance.hide();
+    }
+  }
+
+  // Legacy single-button auth label (kept in sync for safety).
   const btn = document.getElementById("authNavBtn");
   const label = document.getElementById("authNavLabel");
   btn.classList.toggle("signed-in", signedIn);
@@ -294,17 +311,32 @@ function openMyDishes() {
 async function refreshDishes() {
   if (isSignedIn()) {
     const result = await apiListDishes(dishState.token);
-    if (result.status === 401) {
-      // Session expired server-side — drop back to Guest mode.
-      dishState.token = null;
-      dishState.username = null;
-      persistAuth(null);
-      updateAuthUi();
-    } else if (result.ok) {
+    if (result.ok) {
       dishState.dishes = result.data.dishes || [];
       renderDishBadge();
       ui.renderDishList(dishState.dishes, isSignedIn());
       return;
+    }
+    if (result.status === 401) {
+      // Session expired server-side (e.g. backend restart). Drop back to
+      // Guest mode but TELL the user — silently swapping to a (usually
+      // empty) guest list looked like "saved dishes disappeared".
+      dishState.token = null;
+      dishState.username = null;
+      persistAuth(null);
+      updateAuthUi();
+      ui.showToast(
+        "Your session expired. Sign in again to see your synced dishes; " +
+        "your guest dishes below are still saved on this device.",
+        "info",
+        8000
+      );
+    } else {
+      ui.showToast(
+        "Couldn't load your saved dishes from the account — showing this " +
+        "device's dishes instead.",
+        "error"
+      );
     }
   }
   dishState.dishes = loadGuestDishes();
@@ -335,23 +367,41 @@ async function saveDish(dish) {
   dishState.pendingSaved = true;
 
   let ok;
+  let savedTo = null; // "account" | "guest" — drives the success message
   if (isSignedIn()) {
     const result = await apiSaveDish(dishState.token, dish);
-    ok = result.ok;
-    if (!ok) ui.showToast((result.data && result.data.error) || "We couldn't save your dish. Please try again.", "error");
+    if (result.ok) {
+      ok = true;
+      savedTo = "account";
+    } else if (result.status === 401) {
+      // Session expired server-side mid-flow — never lose the dish: save it
+      // on this device instead and tell the user what happened.
+      ok = addGuestDish(dish);
+      savedTo = ok ? "guest-expired" : null;
+    } else {
+      ok = false;
+      ui.showToast(
+        (result.data && result.data.error) ||
+        "We couldn't save your dish. Please try again.",
+        "error"
+      );
+    }
   } else {
     ok = addGuestDish(dish);
+    savedTo = ok ? "guest" : null;
   }
 
   dishState.pendingSaved = false;
 
   if (ok) {
-    ui.showToast(
-      isSignedIn()
-        ? "Your dish has been saved!"
-        : "Your dish has been saved! (Guest mode — sign in to sync across devices.)",
-      "success"
-    );
+    const messages = {
+      "account": "Your dish has been saved to your account!",
+      "guest": "Your dish has been saved! (Guest mode — sign in to sync across devices.)",
+      "guest-expired":
+        "Your session had expired, so the dish was saved on this device " +
+        "instead of your account. Sign in again to re-sync it.",
+    };
+    ui.showToast(messages[savedTo] || "Your dish has been saved!", "success");
     await refreshDishes();
   }
   return ok;
