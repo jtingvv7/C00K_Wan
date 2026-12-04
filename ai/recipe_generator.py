@@ -73,6 +73,10 @@ def _parse_response(content):
             "AI recipe result has an invalid 'required_ingredients' list."
         )
 
+    # The model sometimes emits literal backslash-n instead of real newlines
+    # inside the JSON string; normalize so steps parse into a list later.
+    instructions = instructions.replace("\\n", "\n")
+
     return {
         "name": name.strip(),
         "instructions": instructions.strip(),

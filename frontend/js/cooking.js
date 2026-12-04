@@ -26,7 +26,9 @@ const cooking = {
  * each paragraph/line becomes a step. Never invents steps.
  */
 function parseInstructionSteps(instructions) {
-  const text = String(instructions || "").trim();
+  // The AI sometimes double-escapes newlines ("step 1.\nstep 2."), turning
+  // them into literal backslash-n text; normalize those to real newlines.
+  const text = String(instructions || "").replace(/\\n/g, "\n").trim();
   if (!text) return [];
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const numbered = lines.filter((l) => /^\s*(step\s*\d+\s*[:.)]|\d+\s*[.)])\s*/i.test(l));
