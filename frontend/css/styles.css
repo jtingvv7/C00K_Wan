@@ -184,6 +184,25 @@ body {
 }
 .app-navbar .badge { background-color: var(--ck-oak); color: var(--ck-coffee); }
 
+/* Keep the signed-in email inside its button instead of stretching the bar. */
+#userDropdownLabel {
+  display: inline-block;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Small screens: compact the header — icons + badge only, labels hidden. */
+@media (max-width: 575.98px) {
+  .app-navbar .btn { padding-inline: 0.5rem; }
+  .app-navbar .container { padding-inline: 0.5rem; }
+  .nav-label { display: none; }
+  #userDropdownLabel { max-width: 6.5rem; }
+  #startOverBtnNav { flex-shrink: 0; }
+}
+
 
 
 .mobile-step-pill {
