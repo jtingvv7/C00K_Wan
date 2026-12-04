@@ -287,6 +287,8 @@ function wireCookingEvents() {
   document.getElementById("replaceDishPhotoBtn").addEventListener("click", clearCompletedPhoto);
   document.getElementById("saveCompletedDishBtn").addEventListener("click", saveCompletedDish);
   document.getElementById("viewJournalBtn").addEventListener("click", openMyDishes);
+  // "Maybe Later" skips saving and returns to the welcome (home) screen.
+  document.getElementById("maybeLaterBtn").addEventListener("click", () => ui.showStep(0));
 }
 
 window.cooking = Object.assign({}, window.cooking, {

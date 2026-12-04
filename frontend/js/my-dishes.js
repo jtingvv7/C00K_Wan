@@ -125,10 +125,10 @@ async function apiMergeDishes(token, dishes) {
 }
 
 async function apiListDishes(token) {
+  // Token goes in a header: fetch() rejects bodies on GET requests.
   return apiRequest("/api/dishes", {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
+    headers: { "X-Auth-Token": token },
   });
 }
 
@@ -139,8 +139,7 @@ async function apiSaveDish(token, dish) {
 async function apiDeleteDish(token, id) {
   return apiRequest(`/api/dishes/${id}`, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
+    headers: { "X-Auth-Token": token },
   });
 }
 
