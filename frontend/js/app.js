@@ -129,7 +129,8 @@ function wireEvents() {
     const nameSpan = e.target.closest(".chip-name");
     if (nameSpan) editIngredient(Number(nameSpan.dataset.index));
   });
-  onElement("backToUploadBtn", "click", startOver);
+  // Navigate back to the upload page without wiping the session.
+  onElement("backToUploadBtn", "click", () => ui.showStep(1));
   onElement("confirmBtn", "click", onConfirmSubmit);
   onElement("generateFromListBtn", "click", onGenerateFromList);
 
