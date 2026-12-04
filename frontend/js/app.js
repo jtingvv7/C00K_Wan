@@ -184,7 +184,6 @@ function wireEvents() {
     e.preventDefault();
     startOver();
   });
-  onElement("startOverBtnNav", "click", startOver);
 
   /* Welcome panel: two simple text buttons, illustration left / text right */
   onElement("heroGetStartedBtn", "click", () => ui.showStep(1));

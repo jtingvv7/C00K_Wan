@@ -200,7 +200,6 @@ body {
   .app-navbar .container { padding-inline: 0.5rem; }
   .nav-label { display: none; }
   #userDropdownLabel { max-width: 6.5rem; }
-  #startOverBtnNav { flex-shrink: 0; }
 }
 
 
